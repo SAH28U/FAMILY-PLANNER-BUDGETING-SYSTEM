@@ -11,10 +11,9 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-analytics-compat.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <title>Nyathi Family Planner · Private Wealth & Life</title>
-<!-- Favicon -->
-<link rel="icon" type="image/jpeg" href="me.jpeg">
-<link rel="apple-touch-icon" href="me.jpeg">
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="me.jpeg">
+  <link rel="apple-touch-icon" href="me.jpeg">
   <style>
     :root {
       --black: #0b0d0f;
@@ -632,36 +631,6 @@
       text-decoration: none;
     }
     .terms-check-row a:hover { text-decoration: underline; }
-
-    .phone-flow { display: none; }
-    .phone-flow.active { display: block; }
-    .phone-back-btn {
-      background: transparent;
-      border: 1.5px solid var(--grey-light);
-      color: var(--grey-dark);
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      transition: var(--transition);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 9px;
-      width: 100%;
-      min-height: 44px;
-    }
-    .phone-back-btn:hover { background: var(--grey-light); }
-    .otp-input {
-      letter-spacing: 8px;
-      text-align: center;
-      font-size: 19px !important;
-      font-weight: 700;
-      font-family: 'Inter', monospace;
-    }
-    #recaptcha-container { margin-top: 10px; }
 
     /* ============================================================
        MAIN APP
@@ -1761,54 +1730,28 @@
             <h2>Welcome Back</h2>
             <p class="subtitle">Sign in to your private family space</p>
 
-            <div id="emailLoginFlow">
-              <div class="auth-field">
-                <label>Email Address</label>
-                <input type="email" id="loginEmail" placeholder="e.g., sandile@nyathi.co.za" autocomplete="email">
-              </div>
-              <div class="auth-field">
-                <label>Password</label>
-                <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
-              </div>
-              <div class="remember-row">
-                <label><input type="checkbox" id="rememberMe"> Remember me</label>
-                <a id="forgotPasswordLink">Forgot?</a>
-              </div>
-              <div class="terms-check-row">
-                <input type="checkbox" id="loginTermsCheck">
-                <span>I agree to the <a id="openTermsLink">Terms & Conditions</a> of using this app.</span>
-              </div>
-              <button type="submit" class="auth-btn" id="loginSubmitBtn"><i class="fas fa-sign-in-alt"></i> Sign In</button>
-
-              <div class="auth-divider">or sign in with phone</div>
-              <button type="button" class="auth-btn auth-btn-secondary" id="switchToPhoneLoginBtn">
-                <i class="fas fa-phone"></i> Sign In with Phone Number
-              </button>
+            <div class="auth-field">
+              <label>Email Address</label>
+              <input type="email" id="loginEmail" placeholder="e.g., sandile@nyathi.co.za" autocomplete="email">
             </div>
-
-            <div id="phoneLoginFlow" class="phone-flow">
-              <div id="phoneStep1">
-                <div class="auth-field">
-                  <label>Phone Number (with country code)</label>
-                  <input type="tel" id="phoneNumberInput" placeholder="+27 82 123 4567" autocomplete="tel">
-                </div>
-                <div class="terms-check-row">
-                  <input type="checkbox" id="phoneTermsCheck">
-                  <span>I agree to the <a id="openTermsLinkPhone">Terms & Conditions</a> of using this app.</span>
-                </div>
-                <button type="button" class="auth-btn" id="sendCodeBtn"><i class="fas fa-sms"></i> Send Verification Code</button>
-                <button type="button" class="phone-back-btn" id="backToEmailLoginBtn"><i class="fas fa-arrow-left"></i> Back to Email Login</button>
-                <div id="recaptcha-container"></div>
-              </div>
-              <div id="phoneStep2" style="display:none;">
-                <div class="auth-field">
-                  <label>Enter 6-digit Verification Code</label>
-                  <input type="text" id="otpInput" class="otp-input" maxlength="6" placeholder="••••••" inputmode="numeric" autocomplete="one-time-code">
-                </div>
-                <button type="button" class="auth-btn" id="verifyCodeBtn"><i class="fas fa-check-circle"></i> Verify & Sign In</button>
-                <button type="button" class="phone-back-btn" id="backToPhoneStep1Btn"><i class="fas fa-arrow-left"></i> Change Phone Number</button>
-              </div>
+            <div class="auth-field">
+              <label>Password</label>
+              <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
             </div>
+            <div class="remember-row">
+              <label><input type="checkbox" id="rememberMe"> Remember me</label>
+              <a id="forgotPasswordLink">Forgot?</a>
+            </div>
+            <div class="terms-check-row">
+              <input type="checkbox" id="loginTermsCheck">
+              <span>I agree to the <a id="openTermsLink">Terms & Conditions</a> of using this app.</span>
+            </div>
+            <button type="submit" class="auth-btn" id="loginSubmitBtn"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+
+            <div class="auth-divider">or continue with</div>
+            <button type="button" class="auth-btn auth-btn-secondary" id="googleSignInBtn">
+              <i class="fab fa-google"></i> Sign In with Google
+            </button>
 
             <div class="auth-link">
               <span>New here? </span><a id="goToRegisterLink">Create family account</a>
@@ -2199,7 +2142,6 @@
     function closeTermsModal() { termsModal.classList.remove('open'); }
     document.getElementById('openTermsLink').addEventListener('click', openTermsModal);
     document.getElementById('openTermsLinkReg').addEventListener('click', openTermsModal);
-    document.getElementById('openTermsLinkPhone').addEventListener('click', openTermsModal);
     document.getElementById('footerTermsLink').addEventListener('click', openTermsModal);
     document.getElementById('closeTermsBtn').addEventListener('click', closeTermsModal);
     document.getElementById('termsCloseX').addEventListener('click', closeTermsModal);
@@ -2404,129 +2346,48 @@
       authSuccess.classList.remove('show');
     }
 
-    // ---------- PHONE AUTH ----------
-    const emailLoginFlow = document.getElementById('emailLoginFlow');
-    const phoneLoginFlow = document.getElementById('phoneLoginFlow');
-    const switchToPhoneLoginBtn = document.getElementById('switchToPhoneLoginBtn');
-    const backToEmailLoginBtn = document.getElementById('backToEmailLoginBtn');
-    const phoneStep1 = document.getElementById('phoneStep1');
-    const phoneStep2 = document.getElementById('phoneStep2');
-    const phoneNumberInput = document.getElementById('phoneNumberInput');
-    const phoneTermsCheck = document.getElementById('phoneTermsCheck');
-    const sendCodeBtn = document.getElementById('sendCodeBtn');
-    const otpInput = document.getElementById('otpInput');
-    const verifyCodeBtn = document.getElementById('verifyCodeBtn');
-    const backToPhoneStep1Btn = document.getElementById('backToPhoneStep1Btn');
+    // ---------- GOOGLE SIGN-IN ----------
+    const googleSignInBtn = document.getElementById('googleSignInBtn');
+    let googleProvider = null;
 
-    let confirmationResult = null;
-    let recaptchaVerifier = null;
-
-    switchToPhoneLoginBtn.addEventListener('click', () => {
+    googleSignInBtn.addEventListener('click', async () => {
       hideError();
-      emailLoginFlow.style.display = 'none';
-      phoneLoginFlow.classList.add('active');
-      phoneStep1.style.display = 'block';
-      phoneStep2.style.display = 'none';
-      setupRecaptcha();
-    });
-    backToEmailLoginBtn.addEventListener('click', () => {
-      hideError();
-      phoneLoginFlow.classList.remove('active');
-      emailLoginFlow.style.display = 'block';
-      phoneStep1.style.display = 'block';
-      phoneStep2.style.display = 'none';
-    });
-    backToPhoneStep1Btn.addEventListener('click', () => {
-      hideError();
-      phoneStep2.style.display = 'none';
-      phoneStep1.style.display = 'block';
-      otpInput.value = '';
-    });
-
-    function setupRecaptcha() {
-      if (recaptchaVerifier) return;
-      try {
-        recaptchaVerifier = new firebase.auth.RecaptchaVerifier('sendCodeBtn', {
-          'size': 'invisible',
-          'callback': () => { /* handled by signInWithPhoneNumber */ }
-        });
-        recaptchaVerifier.render().catch(() => {});
-      } catch (e) {
-        console.warn('reCAPTCHA init error:', e.message);
-      }
-    }
-
-    sendCodeBtn.addEventListener('click', async () => {
-      hideError();
-      if (!phoneTermsCheck.checked) {
-        showError('You must agree to the Terms & Conditions before using phone sign-in.');
+      if (!loginTermsCheck.checked) {
+        showError('You must agree to the Terms & Conditions before signing in with Google.');
         return;
       }
-      const phoneNumber = phoneNumberInput.value.trim();
-      if (!phoneNumber) {
-        showError('Please enter your phone number with country code (e.g., +27821234567).');
-        return;
-      }
-      if (!recaptchaVerifier) setupRecaptcha();
-      sendCodeBtn.disabled = true;
-      sendCodeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+      googleSignInBtn.disabled = true;
+      googleSignInBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Opening Google...';
       try {
-        confirmationResult = await auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier);
-        showSuccess('Verification code sent! Check your SMS.');
-        phoneStep1.style.display = 'none';
-        phoneStep2.style.display = 'block';
-        setTimeout(() => otpInput.focus(), 150);
-        if (analytics) analytics.logEvent('phone_sign_in_code_sent');
+        if (!googleProvider) googleProvider = new firebase.auth.GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+        const result = await auth.signInWithPopup(googleProvider);
+        const user = result.user;
+        // Ensure a users/{uid} profile exists (do not overwrite existing fields)
+        const userRef = db.ref('users/' + user.uid);
+        const snap = await userRef.once('value');
+        if (!snap.exists()) {
+          await userRef.set({
+            fullName: user.displayName || user.email || 'Nyathi Family',
+            email: user.email || '',
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+          });
+        }
+        if (analytics) analytics.logEvent('login', { method: 'google' });
       } catch (err) {
-        console.error('Phone auth error:', err);
-        let msg = 'Could not send verification code. Please try again.';
-        if (err.code === 'auth/invalid-phone-number') msg = 'Invalid phone number. Use format +27821234567.';
-        else if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Please try again later.';
-        else if (err.code === 'auth/operation-not-allowed') msg = 'Phone sign-in is not enabled in Firebase Console.';
-        else if (err.code === 'auth/unauthorized-domain') msg = 'This domain is not authorized for phone sign-in. Add it in Firebase Console → Authentication → Settings → Authorized domains.';
-        else if (err.code === 'auth/captcha-check-failed') msg = 'reCAPTCHA verification failed. Please refresh and try again.';
-        else if (err.code === 'auth/quota-exceeded') msg = 'SMS quota exceeded. Try again later.';
-        else if (err.message) msg = 'Phone auth error: ' + err.message;
-        showError(msg);
-        try {
-          if (recaptchaVerifier) {
-            const widgetId = await recaptchaVerifier.render();
-            if (window.grecaptcha) window.grecaptcha.reset(widgetId);
-          }
-        } catch (e) { /* ignore */ }
-      } finally {
-        sendCodeBtn.disabled = false;
-        sendCodeBtn.innerHTML = '<i class="fas fa-sms"></i> Send Verification Code';
-      }
-    });
-
-    verifyCodeBtn.addEventListener('click', async () => {
-      hideError();
-      const code = otpInput.value.trim();
-      if (!code || code.length !== 6) {
-        showError('Please enter the 6-digit verification code from your SMS.');
-        return;
-      }
-      if (!confirmationResult) {
-        showError('Please request a verification code first.');
-        return;
-      }
-      verifyCodeBtn.disabled = true;
-      verifyCodeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
-      try {
-        await confirmationResult.confirm(code);
-        if (analytics) analytics.logEvent('phone_sign_in_success');
-      } catch (err) {
-        console.error('Code verify error:', err);
-        let msg = 'Invalid verification code. Please try again.';
-        if (err.code === 'auth/invalid-verification-code') msg = 'Incorrect verification code. Check the SMS and try again.';
-        else if (err.code === 'auth/code-expired') msg = 'Verification code expired. Request a new one.';
-        else if (err.code === 'auth/credential-already-in-use') msg = 'This phone number is already linked to another account.';
-        else if (err.message) msg = 'Verification error: ' + err.message;
+        console.error('Google sign-in error:', err);
+        let msg = 'Google sign-in failed. Please try again.';
+        if (err.code === 'auth/popup-closed-by-user') msg = 'Google sign-in was cancelled.';
+        else if (err.code === 'auth/popup-blocked') msg = 'Popup was blocked. Allow popups for this site and try again.';
+        else if (err.code === 'auth/cancelled-popup-request') msg = 'Another sign-in popup is already open.';
+        else if (err.code === 'auth/operation-not-allowed') msg = 'Google sign-in is not enabled in Firebase Console.';
+        else if (err.code === 'auth/unauthorized-domain') msg = 'This domain is not authorized for Google sign-in. Add it in Firebase Console → Authentication → Settings → Authorized domains.';
+        else if (err.code === 'auth/account-exists-with-different-credential') msg = 'An account already exists with this email using a different sign-in method.';
+        else if (err.message) msg = 'Google sign-in error: ' + err.message;
         showError(msg);
       } finally {
-        verifyCodeBtn.disabled = false;
-        verifyCodeBtn.innerHTML = '<i class="fas fa-check-circle"></i> Verify & Sign In';
+        googleSignInBtn.disabled = false;
+        googleSignInBtn.innerHTML = '<i class="fab fa-google"></i> Sign In with Google';
       }
     });
 
@@ -2537,12 +2398,12 @@
     auth.onAuthStateChanged(async (user) => {
       if (user) {
         currentAuthUser = user;
-        let displayName = user.email || user.phoneNumber || 'Nyathi Family';
+        let displayName = user.displayName || user.email || 'Nyathi Family';
         try {
           const snap = await db.ref('users/' + user.uid).once('value');
           if (snap.exists()) {
             const data = snap.val();
-            displayName = data.fullName || data.name || user.email || user.phoneNumber || 'Nyathi Family';
+            displayName = data.fullName || data.name || user.displayName || user.email || 'Nyathi Family';
           }
         } catch (e) { /* ignore */ }
         showApp({ uid: user.uid, name: displayName });
@@ -2558,12 +2419,6 @@
       app.style.display = 'none';
       hideError();
       stopInactivityWatcher();
-      if (phoneLoginFlow) {
-        phoneLoginFlow.classList.remove('active');
-        emailLoginFlow.style.display = 'block';
-        phoneStep1.style.display = 'block';
-        phoneStep2.style.display = 'none';
-      }
     }
     function showApp(user) {
       authScreen.style.display = 'none';
@@ -2573,7 +2428,7 @@
       if (!isRemembered) startInactivityWatcher();
     }
 
-    // ---------- LOGIN ----------
+    // ---------- LOGIN (EMAIL) ----------
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       hideError();
