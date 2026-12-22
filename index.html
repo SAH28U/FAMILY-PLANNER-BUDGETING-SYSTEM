@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Nyathi Family Planner · Private Wealth & Life</title>
+  <!-- Firebase SDKs (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-analytics-compat.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <title>Nyathi Family Planner · Private Wealth & Life</title>
+<!-- Favicon -->
+<link rel="icon" type="image/jpeg" href="me.jpeg">
+<link rel="apple-touch-icon" href="me.jpeg">
+  <style>
+    :root {
+      --black: #0b0d0f;
+      --black-soft: #16191d;
+      --white: #ffffff;
+      --off-white: #f7f8fa;
+      --gold: #c9a227;
+      --gold-light: #e5c158;
+      --gold-glow: rgba(201, 162, 39, 0.35);
+      --grey: #6b7280;
+      --grey-light: #e5e7eb;
+      --grey-dark: #374151;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+      --shadow-strong: 0 30px 70px rgba(0, 0, 0, 0.35);
+      --radius: 20px;
+      --transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+    html, body { min-height: 100%; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: var(--transition);
+      position: relative;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ---------- SHOOTING STARS BACKGROUND ---------- */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: twinkle 3s infinite ease-in-out;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    .shooting-star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: linear-gradient(45deg, var(--gold), transparent);
+      border-radius: 50%;
+      box-shadow: 0 0 6px 2px var(--gold), 0 0 12px 4px rgba(201,162,39,0.5);
+      animation: shoot 4s linear infinite;
+      opacity: 0;
+    }
+    .shooting-star::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      right: 0;
+    }
+    @keyframes shoot {
+      0% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+      10% { opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translate(-500px, 500px) rotate(45deg); opacity: 0; }
+    }
+    .star-glow {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 15px 5px var(--gold), 0 0 30px 10px rgba(201,162,39,0.4);
+      animation: glowPulse 2.5s infinite ease-in-out;
+    }
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(0.7); opacity: 0.5; }
+      50% { transform: scale(1.4); opacity: 1; }
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1a1d21; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-light); }
+
+    /* ---------- PRELOADER ---------- */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1a1d21 0%, #0b0d0f 100%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, visibility 0.8s;
+      opacity: 1;
+      visibility: visible;
+    }
+    #preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .preloader-content {
+      text-align: center;
+      animation: fadeInUp 1.2s ease;
+      padding: 20px;
+    }
+    .preloader-image {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--gold);
+      box-shadow: 0 0 50px var(--gold-glow), 0 0 90px rgba(201,162,39,0.15);
+      margin-bottom: 24px;
+      background: var(--black-soft);
+      animation: pulseGold 2.2s infinite alternate;
+    }
+    .preloader-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .preloader-content h2 span { color: var(--gold); }
+    .preloader-content p {
+      color: var(--grey);
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .preloader-bar {
+      width: 160px;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      margin: 22px auto 0;
+      overflow: hidden;
+    }
+    .preloader-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      width: 0%;
+      animation: loadBar 5.5s ease forwards;
+      border-radius: 10px;
+    }
+    @keyframes loadBar { 0% { width: 0%; } 100% { width: 100%; } }
+    @keyframes pulseGold {
+      0% { box-shadow: 0 0 30px rgba(201, 162, 39, 0.3); transform: scale(1); }
+      100% { box-shadow: 0 0 65px rgba(201, 162, 39, 0.7); transform: scale(1.02); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       AUTH — SPLIT PANEL
+       ============================================================ */
+    .auth-container {
+      max-width: 980px;
+      width: 100%;
+      margin: 32px auto;
+      padding: 0 16px;
+      position: relative;
+      z-index: 2;
+      box-sizing: border-box;
+    }
+    .auth-shell {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255,255,255,0.98);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow-strong), 0 0 0 1px rgba(201,162,39,0.35) inset;
+      border: 1px solid var(--gold);
+      min-height: 600px;
+      position: relative;
+    }
+    @media (max-width: 820px) {
+      .auth-shell {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+    }
+
+    .auth-brand {
+      background: linear-gradient(160deg, #0b0d0f 0%, #16191d 60%, #1f2328 100%);
+      color: var(--white);
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      border-right: 1px solid rgba(201,162,39,0.3);
+    }
+    .auth-brand::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(201,162,39,0.22), transparent 70%);
+      border-radius: 50%;
+      animation: brandGlow 4s ease-in-out infinite alternate;
+    }
+    @keyframes brandGlow {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.25); opacity: 1; }
+    }
+    .auth-brand::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(201,162,39,0.15), transparent 70%);
+      border-radius: 50%;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-logo-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: var(--gold);
+      color: var(--black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      overflow: hidden;
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 0 22px var(--gold-glow);
+    }
+    .brand-logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-logo-text h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .brand-logo-text span {
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+    .brand-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-headline span { color: var(--gold); }
+    .brand-desc {
+      font-size: 13px;
+      color: #a9b4c0;
+      line-height: 1.7;
+      max-width: 340px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-features {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 28px;
+    }
+    .brand-feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #d6dde5;
+      background: rgba(255,255,255,0.04);
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(201,162,39,0.2);
+      transition: var(--transition);
+    }
+    .brand-feature:hover {
+      border-color: var(--gold);
+      background: rgba(201,162,39,0.08);
+      transform: translateX(3px);
+    }
+    .brand-feature i {
+      color: var(--gold);
+      width: 16px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .brand-footer {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      color: #6b7280;
+      letter-spacing: 0.5px;
+      margin-top: 24px;
+    }
+    .brand-footer strong { color: var(--gold-light); }
+
+    .auth-form-side {
+      padding: 36px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--white);
+      color: var(--black);
+      position: relative;
+    }
+    @media (max-width: 820px) {
+      .auth-form-side { padding: 28px 22px; }
+    }
+    .auth-form-side h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 4px;
+    }
+    .auth-form-side .subtitle {
+      color: var(--grey);
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .mode-switcher {
+      position: relative;
+      display: flex;
+      background: var(--off-white);
+      border-radius: 40px;
+      padding: 5px;
+      margin-bottom: 22px;
+      border: 1px solid var(--grey-light);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05) inset;
+      overflow: hidden;
+    }
+    .mode-switcher-pill {
+      position: absolute;
+      top: 5px; left: 5px;
+      width: calc(50% - 5px);
+      height: calc(100% - 10px);
+      background: linear-gradient(135deg, var(--black) 0%, var(--black-soft) 100%);
+      border-radius: 40px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3), 0 0 0 1px rgba(201,162,39,0.45) inset;
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 0;
+    }
+    .mode-switcher button {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      padding: 11px 8px;
+      border: none;
+      border-radius: 40px;
+      background: transparent;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--grey);
+      cursor: pointer;
+      transition: color 0.3s ease;
+      letter-spacing: 0.4px;
+    }
+    .mode-switcher button.active { color: var(--gold); }
+    .mode-switcher button:hover:not(.active) { color: var(--black); }
+
+    .auth-panes {
+      position: relative;
+      min-height: 420px;
+    }
+    .auth-pane {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+    }
+    .auth-pane:not(.active) {
+      opacity: 0;
+      transform: translateX(30px) scale(0.97);
+      pointer-events: none;
+    }
+    .auth-pane.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    .auth-field { margin-bottom: 14px; }
+    .auth-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--grey-dark);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .auth-field input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--grey-light);
+      background: var(--off-white);
+      font-size: 14.5px;
+      color: var(--black);
+      transition: var(--transition);
+      outline: none;
+    }
+    .auth-field input:focus {
+      border-color: var(--gold);
+      background: var(--white);
+      box-shadow: 0 0 0 4px var(--gold-glow);
+    }
+    .remember-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--grey-dark);
+    }
+    .remember-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .remember-row input[type="checkbox"] {
+      accent-color: var(--gold);
+      width: 16px; height: 16px;
+      cursor: pointer;
+    }
+    .remember-row a {
+      color: var(--gold);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .remember-row a:hover { text-decoration: underline; }
+
+    .auth-btn {
+      width: 100%;
+      min-height: 48px;
+      background: linear-gradient(135deg, var(--black) 0%, var(--black-soft) 100%);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-weight: 700;
+      font-size: 14.5px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-btn::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(201,162,39,0.3), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.7s ease;
+    }
+    .auth-btn:hover::after { left: 130%; }
+    .auth-btn:hover {
+      background: var(--gold);
+      color: var(--black);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px var(--gold-glow);
+    }
+    .auth-btn:active { transform: translateY(0) scale(0.985); }
+    .auth-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .auth-btn-secondary {
+      background: transparent;
+      color: var(--black);
+      border: 1.5px solid var(--grey-light);
+      box-shadow: none;
+    }
+    .auth-btn-secondary:hover {
+      background: var(--off-white);
+      color: var(--black);
+      border-color: var(--gold);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    .auth-btn-secondary::after { display: none; }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      font-size: 10.5px;
+      color: var(--grey);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: var(--grey-light);
+    }
+    .auth-link {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--grey);
+    }
+    .auth-link a {
+      color: var(--gold);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .auth-link a:hover { text-decoration: underline; }
+
+    .error-message {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-left: 4px solid #b91c1c;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .error-message.show { display: block; animation: shake 0.4s ease; }
+    .success-message {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border-left: 4px solid #2e7d32;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .success-message.show { display: block; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .terms-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 10px 0 14px;
+      font-size: 12px;
+      color: var(--grey-dark);
+      line-height: 1.5;
+    }
+    .terms-check-row input[type="checkbox"] {
+      accent-color: var(--gold);
+      width: 17px; height: 17px;
+      margin-top: 1px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .terms-check-row a {
+      color: var(--gold);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .terms-check-row a:hover { text-decoration: underline; }
+
+    .phone-flow { display: none; }
+    .phone-flow.active { display: block; }
+    .phone-back-btn {
+      background: transparent;
+      border: 1.5px solid var(--grey-light);
+      color: var(--grey-dark);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 9px;
+      width: 100%;
+      min-height: 44px;
+    }
+    .phone-back-btn:hover { background: var(--grey-light); }
+    .otp-input {
+      letter-spacing: 8px;
+      text-align: center;
+      font-size: 19px !important;
+      font-weight: 700;
+      font-family: 'Inter', monospace;
+    }
+    #recaptcha-container { margin-top: 10px; }
+
+    /* ============================================================
+       MAIN APP
+       ============================================================ */
+    #app { display: none; }
+    .app-container {
+      max-width: 1440px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 16px;
+      box-sizing: border-box;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      background: rgba(11,13,15,0.92);
+      color: var(--white);
+      padding: 14px 20px;
+      border-radius: 18px;
+      box-shadow: var(--shadow-strong);
+      border: 1px solid rgba(201,162,39,0.4);
+      backdrop-filter: blur(10px);
+    }
+    .logo-area { display: flex; align-items: center; gap: 11px; }
+    .logo-icon {
+      background: var(--gold);
+      color: var(--black);
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 0 18px var(--gold-glow);
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
+    }
+    .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+    .logo-text p {
+      font-size: 11px;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .user-badge {
+      background: rgba(255,255,255,0.08);
+      padding: 7px 14px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      border: 1px solid rgba(201,162,39,0.4);
+      color: var(--white);
+    }
+    .user-badge i { color: var(--gold); }
+    .logout-btn {
+      background: transparent;
+      border: 1.5px solid var(--gold);
+      border-radius: 40px;
+      padding: 7px 14px;
+      color: var(--gold);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      min-height: 38px;
+    }
+    .logout-btn:hover { background: var(--gold); color: var(--black); }
+
+    .calendar-toggle-btn {
+      width: 100%;
+      min-height: 52px;
+      background: linear-gradient(135deg, var(--black) 0%, #1f2328 100%);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.35), 0 0 0 1px rgba(201,162,39,0.3) inset;
+      letter-spacing: 0.4px;
+    }
+    .calendar-toggle-btn:hover {
+      background: var(--gold);
+      color: var(--black);
+      letter-spacing: 1px;
+      transform: translateY(-1px);
+      box-shadow: 0 16px 32px var(--gold-glow);
+    }
+    .calendar-toggle-btn i.fa-chevron-down {
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .calendar-toggle-btn.active i.fa-chevron-down { transform: rotate(180deg); }
+    .calendar-wrapper {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, transform 0.4s ease;
+      opacity: 0;
+      transform: translateY(-10px) scale(0.985);
+    }
+    .calendar-wrapper.open {
+      max-height: 1000px;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      margin-bottom: 20px;
+    }
+    .calendar-card {
+      background: linear-gradient(160deg, #ffffff 0%, #faf8f2 100%);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 55px rgba(0,0,0,0.25), 0 0 0 1px rgba(201,162,39,0.25) inset;
+      border: 1px solid var(--gold);
+      color: var(--black);
+      position: relative;
+      overflow: hidden;
+    }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .calendar-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--black);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .calendar-header h3::before {
+      content: '';
+      width: 7px; height: 7px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--gold);
+    }
+    .calendar-nav { display: flex; gap: 8px; }
+    .calendar-nav button {
+      background: var(--black);
+      color: var(--gold);
+      border: 1px solid rgba(201,162,39,0.4);
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .calendar-nav button:hover {
+      background: var(--gold);
+      color: var(--black);
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: 0 6px 14px var(--gold-glow);
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .calendar-day-name {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--grey);
+      text-transform: uppercase;
+      padding: 7px 0;
+      letter-spacing: 0.8px;
+    }
+    .calendar-day {
+      padding: 10px 3px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--black);
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: var(--off-white);
+      border: 1.5px solid transparent;
+      position: relative;
+    }
+    .calendar-day:hover {
+      background: var(--gold);
+      color: var(--black);
+      transform: scale(1.1) translateY(-1px);
+      border-color: var(--black);
+      box-shadow: 0 8px 16px var(--gold-glow);
+      z-index: 2;
+    }
+    .calendar-day.today {
+      background: var(--black);
+      color: var(--gold);
+      font-weight: 800;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 14px var(--gold-glow);
+    }
+    .calendar-day.today:hover { background: var(--gold); color: var(--black); }
+    .calendar-day.empty { background: transparent; cursor: default; }
+    .calendar-day.empty:hover {
+      background: transparent;
+      transform: none;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .calendar-day.has-event::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px; height: 5px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--gold);
+    }
+    .calendar-event-panel {
+      margin-top: 16px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, var(--black) 0%, var(--black-soft) 100%);
+      border-radius: 14px;
+      border-left: 4px solid var(--gold);
+      font-size: 12.5px;
+      color: var(--white);
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .calendar-event-panel strong { color: var(--gold); }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 980px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: rgba(255,255,255,0.98);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(201,162,39,0.22);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      color: var(--black);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 50px rgba(0,0,0,0.32);
+      border-color: var(--gold);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--black);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-header h2 i { color: var(--gold); font-size: 16px; }
+    .badge {
+      background: var(--black);
+      color: var(--gold);
+      font-size: 10px;
+      padding: 4px 11px;
+      border-radius: 30px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .goal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .goal-item {
+      background: var(--off-white);
+      border-radius: 12px;
+      padding: 11px 13px;
+      border-left: 4px solid var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--grey-light);
+      transition: var(--transition);
+    }
+    .goal-item:hover {
+      border-color: var(--gold);
+      background: #fffdf7;
+    }
+    .goal-info { display: flex; flex-direction: column; gap: 3px; }
+    .goal-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--black);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .goal-title i { font-size: 12px; color: var(--gold); }
+    .goal-meta {
+      display: flex;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--grey);
+      flex-wrap: wrap;
+    }
+    .status-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 40px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .status-done { background: #e8f5e9; color: #2e7d32; }
+    .status-pending { background: #fff8e1; color: #b45309; }
+    .status-progress { background: #e3f2fd; color: #1565c0; }
+
+    .action-icon {
+      color: var(--grey);
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 14px;
+      padding: 5px;
+    }
+    .action-icon:hover { color: var(--gold); transform: scale(1.12); }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .input-group input,
+    .input-group select {
+      flex: 1;
+      min-width: 110px;
+      min-height: 40px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--grey-light);
+      background: var(--white);
+      font-size: 13px;
+      outline: none;
+      transition: var(--transition);
+      color: var(--black);
+    }
+    .input-group input:focus,
+    .input-group select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+    .btn {
+      background: var(--black);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 11px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+    .btn:hover {
+      background: var(--gold);
+      color: var(--black);
+      transform: translateY(-1px);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--black);
+      color: var(--black);
+    }
+    .btn-outline:hover { background: var(--black); color: var(--gold); }
+    .btn-small { padding: 8px 14px; font-size: 12px; min-height: 36px; }
+
+    .budget-summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, var(--black) 0%, var(--black-soft) 100%);
+      padding: 14px;
+      border-radius: 16px;
+      color: var(--white);
+      border: 1px solid rgba(201,162,39,0.35);
+      flex-wrap: wrap;
+    }
+    .budget-item { text-align: center; flex: 1; min-width: 70px; }
+    .budget-label {
+      font-size: 9.5px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .budget-value {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--white);
+      margin-top: 4px;
+    }
+    .budget-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .budget-table th {
+      text-align: left;
+      padding: 7px 4px;
+      color: var(--grey);
+      font-weight: 600;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid var(--grey-light);
+    }
+    .budget-table td {
+      padding: 9px 4px;
+      border-bottom: 1px solid var(--grey-light);
+      color: var(--black);
+    }
+    .budget-table tr:last-child td { border-bottom: none; }
+    .positive { color: #15803d; font-weight: 700; }
+    .negative { color: #b91c1c; font-weight: 700; }
+
+    .spent-trigger {
+      cursor: pointer;
+      text-decoration: underline dotted;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: rgba(201,162,39,0.08);
+      border: 1px solid rgba(201,162,39,0.3);
+      font-size: 12px;
+    }
+    .spent-trigger:hover {
+      background: var(--gold);
+      color: var(--black);
+      transform: scale(1.03);
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+    .full-width { grid-column: 1 / -1; }
+
+    .house-project {
+      margin-top: 18px;
+      background: rgba(255,255,255,0.98);
+      border: 1px solid rgba(201,162,39,0.35);
+    }
+    .progress-bar {
+      height: 9px;
+      background: var(--grey-light);
+      border-radius: 20px;
+      margin: 9px 0 7px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--black), var(--gold));
+      width: 0%;
+      border-radius: 20px;
+      transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .list-item {
+      background: var(--off-white);
+      border-radius: 12px;
+      padding: 9px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      border: 1px solid var(--grey-light);
+    }
+    .list-item-left { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .list-item-left i { color: var(--gold); width: 15px; }
+    .list-item small { color: var(--grey); font-size: 10.5px; }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 800px) { .tools-grid { grid-template-columns: 1fr; } }
+    .calc-result {
+      background: var(--black);
+      color: var(--gold);
+      padding: 14px;
+      border-radius: 14px;
+      margin-top: 12px;
+      border: 1px solid var(--gold);
+    }
+    .calc-result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 12.5px;
+      border-bottom: 1px dashed rgba(201,162,39,0.25);
+    }
+    .calc-result-row:last-child { border-bottom: none; }
+    .calc-result-row strong { color: var(--white); font-size: 14px; }
+
+    /* Modals */
+    .spent-modal,
+    .calendar-modal,
+    .terms-modal,
+    .logout-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(6px);
+    }
+    .spent-modal.open,
+    .calendar-modal.open,
+    .terms-modal.open,
+    .logout-modal.open { display: flex; }
+
+    .spent-content,
+    .calendar-content,
+    .terms-content,
+    .logout-content {
+      background: linear-gradient(160deg, #ffffff 0%, #faf8f2 100%);
+      max-width: 420px;
+      width: 100%;
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 36px 76px rgba(0,0,0,0.5);
+      border-top: 5px solid var(--gold);
+      position: relative;
+      color: var(--black);
+      animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .terms-content { max-width: 540px; }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.85) translateY(18px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .spent-close-x,
+    .calendar-close-x,
+    .terms-close-x,
+    .logout-close-x {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: var(--black);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      transition: var(--transition);
+      z-index: 2;
+    }
+    .spent-close-x:hover,
+    .calendar-close-x:hover,
+    .terms-close-x:hover,
+    .logout-close-x:hover {
+      background: var(--gold);
+      color: var(--black);
+      transform: rotate(90deg);
+    }
+    .spent-content h3,
+    .calendar-content h3,
+    .logout-content h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      margin-bottom: 5px;
+      color: var(--black);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-right: 36px;
+    }
+    .spent-content h3 i,
+    .calendar-content h3 i,
+    .logout-content h3 i { color: var(--gold); }
+    .spent-content .spent-sub,
+    .calendar-content .calendar-sub,
+    .logout-content .logout-sub {
+      font-size: 12.5px;
+      color: var(--grey);
+      margin-bottom: 18px;
+    }
+    .spent-item-name,
+    .calendar-date-name {
+      background: var(--off-white);
+      padding: 11px 14px;
+      border-radius: 12px;
+      border-left: 4px solid var(--gold);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .spent-item-name span:last-child,
+    .calendar-date-name span:last-child {
+      color: var(--gold);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .spent-field,
+    .calendar-field { margin-bottom: 16px; }
+    .spent-field label,
+    .calendar-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--grey-dark);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .spent-field input,
+    .calendar-field textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 2px solid var(--grey-light);
+      background: var(--white);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--black);
+      outline: none;
+      transition: var(--transition);
+      resize: vertical;
+      min-height: 80px;
+      font-family: 'Inter', sans-serif;
+    }
+    .spent-field input {
+      font-size: 19px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .spent-field input:focus,
+    .calendar-field textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px var(--gold-glow);
+    }
+    .spent-actions,
+    .calendar-actions,
+    .logout-actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 6px;
+    }
+    .spent-actions button,
+    .calendar-actions button,
+    .logout-actions button {
+      flex: 1;
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid var(--gold);
+    }
+    .spent-save,
+    .calendar-save,
+    .logout-confirm {
+      background: var(--black);
+      color: var(--gold);
+    }
+    .spent-save:hover,
+    .calendar-save:hover,
+    .logout-confirm:hover {
+      background: var(--gold);
+      color: var(--black);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px var(--gold-glow);
+    }
+    .spent-cancel,
+    .calendar-cancel,
+    .logout-cancel {
+      background: transparent;
+      color: var(--black);
+      border-color: var(--grey-light);
+    }
+    .spent-cancel:hover,
+    .calendar-cancel:hover,
+    .logout-cancel:hover { background: var(--grey-light); }
+    .spent-remaining-preview,
+    .calendar-preview,
+    .logout-preview {
+      margin-top: 14px;
+      padding: 11px;
+      background: var(--black);
+      color: var(--gold);
+      border-radius: 12px;
+      text-align: center;
+      font-size: 12.5px;
+      border: 1px solid var(--gold);
+    }
+    .spent-remaining-preview strong,
+    .calendar-preview strong,
+    .logout-preview strong {
+      color: var(--white);
+      font-size: 16.5px;
+      display: block;
+      margin-top: 3px;
+    }
+
+    .terms-content h2 {
+      font-family: 'Playfair Display', serif;
+      margin-bottom: 10px;
+      color: var(--black);
+      padding-right: 36px;
+      font-size: 22px;
+    }
+    .terms-content p, .terms-content li {
+      font-size: 12.5px;
+      color: var(--grey-dark);
+      line-height: 1.7;
+      margin-bottom: 9px;
+    }
+    .terms-content ul { padding-left: 18px; margin-bottom: 12px; }
+    .terms-close {
+      background: var(--black);
+      color: var(--gold);
+      border: none;
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: var(--transition);
+      min-height: 44px;
+    }
+    .terms-close:hover { background: var(--gold); color: var(--black); }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 26px;
+      color: var(--grey);
+      font-size: 11.5px;
+      border-top: 1px solid rgba(201,162,39,0.25);
+      padding-top: 16px;
+      line-height: 1.8;
+    }
+    .footer-note strong { color: var(--white); }
+    .footer-gold { color: var(--gold); font-weight: 700; }
+    .developer-credit {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .inactivity-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--black);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 11px 22px;
+      border-radius: 40px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+      z-index: 99999;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .inactivity-toast.show { transform: translateX(-50%) translateY(0); }
+    .inactivity-toast i { color: var(--gold); }
+
+    @media (max-width: 768px) {
+      .app-container { padding: 12px; }
+      .header { padding: 12px 16px; }
+      .logo-text h1 { font-size: 17px; }
+      .logo-text p { font-size: 10px; }
+      .calendar-card { padding: 16px; }
+      .calendar-header h3 { font-size: 17px; }
+      .card { padding: 16px; }
+      .card-header h2 { font-size: 15px; }
+      .budget-value { font-size: 15px; }
+    }
+    @media (max-width: 480px) {
+      .app-container { padding: 10px; }
+      .header {
+        padding: 11px 14px;
+        border-radius: 14px;
+      }
+      .logo-icon { width: 36px; height: 36px; font-size: 17px; }
+      .logo-text h1 { font-size: 15px; }
+      .logo-text p { font-size: 9px; }
+      .user-badge { font-size: 11px; padding: 6px 11px; }
+      .logout-btn { font-size: 11.5px; padding: 6px 11px; min-height: 34px; }
+      .calendar-toggle-btn {
+        font-size: 13px;
+        min-height: 46px;
+        padding: 12px 16px;
+      }
+      .calendar-day { padding: 8px 2px; font-size: 11.5px; }
+      .calendar-day-name { font-size: 9px; }
+      .calendar-nav button { width: 34px; height: 34px; }
+      .dashboard-grid { gap: 14px; margin-bottom: 14px; }
+      .tools-grid { gap: 14px; margin-bottom: 14px; }
+      .two-col { gap: 14px; }
+      .card { padding: 14px; border-radius: 16px; }
+      .card-header h2 { font-size: 14px; }
+      .budget-value { font-size: 14px; }
+      .budget-label { font-size: 8.5px; }
+      .input-group input,
+      .input-group select { min-height: 38px; font-size: 12.5px; }
+      .btn { min-height: 38px; font-size: 12.5px; padding: 9px 14px; }
+      .btn-small { min-height: 34px; font-size: 11.5px; }
+      .auth-shell { border-radius: 20px; }
+      .auth-brand { padding: 26px 22px; }
+      .brand-headline { font-size: 22px; }
+      .auth-form-side { padding: 24px 18px; }
+      .auth-form-side h2 { font-size: 20px; }
+      .auth-btn { min-height: 46px; font-size: 13.5px; }
+      .spent-content,
+      .calendar-content,
+      .terms-content,
+      .logout-content { padding: 22px 18px; border-radius: 18px; }
+      .spent-content h3,
+      .calendar-content h3,
+      .logout-content h3 { font-size: 18px; }
+      .spent-actions button,
+      .calendar-actions button,
+      .logout-actions button { min-height: 42px; font-size: 13px; }
+      .footer-note { font-size: 10.5px; }
+      .inactivity-toast { font-size: 11.5px; padding: 9px 18px; }
+    }
+
+    @media (max-height: 600px) and (orientation: landscape) {
+      .auth-container { margin: 16px auto; }
+      .auth-shell { min-height: auto; }
+      .auth-brand { padding: 20px 22px; }
+      .brand-headline { font-size: 20px; }
+      .brand-features { display: none; }
+      .auth-form-side { padding: 20px 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #starfield { display: none; }
+    }
+
+    @media print {
+      #starfield, #preloader, .header-actions, .calendar-toggle-btn,
+      .input-group, .action-icon, .logout-btn { display: none !important; }
+      body { background: white; color: black; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SHOOTING STARS BACKGROUND -->
+<div id="starfield"></div>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="preloader-content">
+    <img class="preloader-image" id="preloaderImg" src="me.jpeg" alt="Nyathi Family">
+    <h2>NYATHI <span>FAMILY</span></h2>
+    <p>Legacy · Wealth · Future</p>
+    <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+  </div>
+</div>
+
+<!-- TERMS MODAL -->
+<div class="terms-modal" id="termsModal">
+  <div class="terms-content">
+    <button class="terms-close-x" id="termsCloseX" aria-label="Close"><i class="fas fa-times"></i></button>
+    <h2>Terms & Conditions</h2>
+    <p><strong>Last updated: <span id="termsYear"></span></strong></p>
+    <p>Welcome to the Nyathi Family Planner. This private system is exclusively for the use of the Nyathi Family (Sandile Nyathi and Boitumelo Nyathi). By registering and using this application, you agree to the following terms:</p>
+    <ul>
+      <li><strong>Private Use:</strong> This application is strictly for personal family planning, budgeting, and goal tracking.</li>
+      <li><strong>Data Storage:</strong> All data is stored in Firebase Realtime Database. We do not share your data with third parties.</li>
+      <li><strong>Confidentiality:</strong> Credentials must be kept confidential between Sandile Nyathi and Boitumelo Nyathi.</li>
+      <li><strong>Accuracy:</strong> The budget calculator and savings tools are for estimation purposes only. Always verify financial figures with a professional.</li>
+      <li><strong>No Liability:</strong> The developer (Sandile Nyathi) is not liable for any financial decisions made based on the calculations in this app.</li>
+      <li><strong>Modifications:</strong> The system may be updated from time to time to improve functionality.</li>
+    </ul>
+    <p>By using this application, you accept these terms in full.</p>
+    <button class="terms-close" id="closeTermsBtn">I Understand</button>
+  </div>
+</div>
+
+<!-- SPENT MODAL -->
+<div class="spent-modal" id="spentModal">
+  <div class="spent-content">
+    <button class="spent-close-x" id="spentCloseX" aria-label="Close"><i class="fas fa-times"></i></button>
+    <h3><i class="fas fa-pen-to-square"></i> Update Spent</h3>
+    <p class="spent-sub">Enter the total amount spent for this budget item.</p>
+    <div class="spent-item-name">
+      <span id="spentItemName">Item</span>
+      <span>Budget: <span id="spentItemBudget">R0</span></span>
+    </div>
+    <div class="spent-field">
+      <label>Total Spent (R)</label>
+      <input type="number" id="spentInput" min="0" step="10" placeholder="0">
+    </div>
+    <div class="spent-remaining-preview" id="spentPreview">
+      Remaining after update
+      <strong id="spentPreviewValue">R0</strong>
+    </div>
+    <div class="spent-actions">
+      <button class="spent-cancel" id="spentCancelBtn">Cancel</button>
+      <button class="spent-save" id="spentSaveBtn"><i class="fas fa-check"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR NOTE MODAL -->
+<div class="calendar-modal" id="calendarModal">
+  <div class="calendar-content">
+    <button class="calendar-close-x" id="calendarCloseX" aria-label="Close"><i class="fas fa-times"></i></button>
+    <h3><i class="fas fa-calendar-plus"></i> Add Calendar Note</h3>
+    <p class="calendar-sub">Write a note or reminder for this date.</p>
+    <div class="calendar-date-name">
+      <span id="calendarDateLabel">Date</span>
+      <span id="calendarDateDay">—</span>
+    </div>
+    <div class="calendar-field">
+      <label>Note / Reminder</label>
+      <textarea id="calendarNoteInput" placeholder="e.g., Pay house deposit, anniversary dinner..."></textarea>
+    </div>
+    <div class="calendar-preview" id="calendarPreview">
+      Current note
+      <strong id="calendarPreviewValue">No note yet</strong>
+    </div>
+    <div class="calendar-actions">
+      <button class="calendar-cancel" id="calendarCancelBtn">Cancel</button>
+      <button class="calendar-save" id="calendarSaveBtn"><i class="fas fa-check"></i> Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRM MODAL -->
+<div class="logout-modal" id="logoutModal">
+  <div class="logout-content">
+    <button class="logout-close-x" id="logoutCloseX" aria-label="Close"><i class="fas fa-times"></i></button>
+    <h3><i class="fas fa-sign-out-alt"></i> Confirm Logout</h3>
+    <p class="logout-sub">You are about to sign out of the Nyathi Family Planner.</p>
+    <div class="logout-preview">
+      Signed in as
+      <strong id="logoutUserName">Nyathi Family</strong>
+    </div>
+    <div class="logout-actions">
+      <button class="logout-cancel" id="logoutCancelBtn">Stay Signed In</button>
+      <button class="logout-confirm" id="logoutConfirmBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- INACTIVITY TOAST -->
+<div class="inactivity-toast" id="inactivityToast">
+  <i class="fas fa-clock"></i> <span id="inactivityText">Auto logout in 1:30</span>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" style="display: none;">
+  <div class="auth-container">
+    <div class="auth-shell">
+
+      <div class="auth-brand">
+        <div>
+          <div class="brand-logo">
+            <div class="brand-logo-icon">
+              <img src="me.jpeg" alt="Nyathi Family" onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\'fas fa-crown\'></i>'">
+            </div>
+            <div class="brand-logo-text">
+              <h3>Nyathi Family</h3>
+              <span>Private Wealth & Life</span>
+            </div>
+          </div>
+          <div class="brand-headline">
+            Plan your <span>legacy</span>,<br> together.
+          </div>
+          <p class="brand-desc">
+            A private space for Sandile and Boitumelo Nyathi to track goals,
+            manage the house build budget, and build generational wealth.
+          </p>
+        </div>
+        <div class="brand-features">
+          <div class="brand-feature"><i class="fas fa-flag-checkered"></i> Goals & achievements</div>
+          <div class="brand-feature"><i class="fas fa-coins"></i> Rand-based budget tracker</div>
+          <div class="brand-feature"><i class="fas fa-home"></i> House build project planner</div>
+          <div class="brand-feature"><i class="fas fa-calendar-alt"></i> Shared family calendar</div>
+        </div>
+        <div class="brand-footer">
+          <i class="fas fa-database"></i> Firebase Realtime DB · Private family space<br>
+          <strong>Developed by Sandile Nyathi</strong>
+        </div>
+      </div>
+
+      <div class="auth-form-side">
+        <div class="mode-switcher">
+          <div class="mode-switcher-pill" id="modeSwitcherPill"></div>
+          <button id="toggleLoginBtn" class="active" type="button">Login</button>
+          <button id="toggleRegisterBtn" type="button">Register</button>
+        </div>
+
+        <div id="authError" class="error-message"></div>
+        <div id="authSuccess" class="success-message"></div>
+
+        <div class="auth-panes">
+          <form id="loginForm" class="auth-pane active" novalidate>
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Sign in to your private family space</p>
+
+            <div id="emailLoginFlow">
+              <div class="auth-field">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="e.g., sandile@nyathi.co.za" autocomplete="email">
+              </div>
+              <div class="auth-field">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+              </div>
+              <div class="remember-row">
+                <label><input type="checkbox" id="rememberMe"> Remember me</label>
+                <a id="forgotPasswordLink">Forgot?</a>
+              </div>
+              <div class="terms-check-row">
+                <input type="checkbox" id="loginTermsCheck">
+                <span>I agree to the <a id="openTermsLink">Terms & Conditions</a> of using this app.</span>
+              </div>
+              <button type="submit" class="auth-btn" id="loginSubmitBtn"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+
+              <div class="auth-divider">or sign in with phone</div>
+              <button type="button" class="auth-btn auth-btn-secondary" id="switchToPhoneLoginBtn">
+                <i class="fas fa-phone"></i> Sign In with Phone Number
+              </button>
+            </div>
+
+            <div id="phoneLoginFlow" class="phone-flow">
+              <div id="phoneStep1">
+                <div class="auth-field">
+                  <label>Phone Number (with country code)</label>
+                  <input type="tel" id="phoneNumberInput" placeholder="+27 82 123 4567" autocomplete="tel">
+                </div>
+                <div class="terms-check-row">
+                  <input type="checkbox" id="phoneTermsCheck">
+                  <span>I agree to the <a id="openTermsLinkPhone">Terms & Conditions</a> of using this app.</span>
+                </div>
+                <button type="button" class="auth-btn" id="sendCodeBtn"><i class="fas fa-sms"></i> Send Verification Code</button>
+                <button type="button" class="phone-back-btn" id="backToEmailLoginBtn"><i class="fas fa-arrow-left"></i> Back to Email Login</button>
+                <div id="recaptcha-container"></div>
+              </div>
+              <div id="phoneStep2" style="display:none;">
+                <div class="auth-field">
+                  <label>Enter 6-digit Verification Code</label>
+                  <input type="text" id="otpInput" class="otp-input" maxlength="6" placeholder="••••••" inputmode="numeric" autocomplete="one-time-code">
+                </div>
+                <button type="button" class="auth-btn" id="verifyCodeBtn"><i class="fas fa-check-circle"></i> Verify & Sign In</button>
+                <button type="button" class="phone-back-btn" id="backToPhoneStep1Btn"><i class="fas fa-arrow-left"></i> Change Phone Number</button>
+              </div>
+            </div>
+
+            <div class="auth-link">
+              <span>New here? </span><a id="goToRegisterLink">Create family account</a>
+            </div>
+          </form>
+
+          <form id="registerForm" class="auth-pane" novalidate>
+            <h2>Create Account</h2>
+            <p class="subtitle">Join the Nyathi family planner</p>
+            <div class="auth-field">
+              <label>Full Name</label>
+              <input type="text" id="registerName" placeholder="e.g., Sandile Nyathi" autocomplete="name">
+            </div>
+            <div class="auth-field">
+              <label>Email Address</label>
+              <input type="email" id="registerEmail" placeholder="e.g., sandile@nyathi.co.za" autocomplete="email">
+            </div>
+            <div class="auth-field">
+              <label>Password</label>
+              <input type="password" id="registerPassword" placeholder="Create a password (min 6 chars)" autocomplete="new-password">
+            </div>
+            <div class="auth-field">
+              <label>Confirm Password</label>
+              <input type="password" id="registerConfirm" placeholder="Confirm password" autocomplete="new-password">
+            </div>
+            <div class="terms-check-row">
+              <input type="checkbox" id="registerTermsCheck">
+              <span>I agree to the <a id="openTermsLinkReg">Terms & Conditions</a> of using this app.</span>
+            </div>
+            <button type="submit" class="auth-btn" id="registerSubmitBtn"><i class="fas fa-user-plus"></i> Register</button>
+            <div class="auth-link">
+              <span>Already registered? </span><a id="goToLoginLink">Sign in</a>
+            </div>
+          </form>
+
+          <form id="forgotForm" class="auth-pane" novalidate>
+            <h2>Reset Password</h2>
+            <p class="subtitle">Enter your email and we'll send you a reset link</p>
+            <div class="auth-field">
+              <label>Email Address</label>
+              <input type="email" id="forgotEmail" placeholder="Your email address" autocomplete="email">
+            </div>
+            <button type="submit" class="auth-btn" id="forgotSubmitBtn"><i class="fas fa-key"></i> Send Reset Email</button>
+            <div class="auth-link">
+              <a id="backToLoginLink">← Back to login</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="app-container">
+    <div class="header">
+      <div class="logo-area">
+        <div class="logo-icon"><img src="me.jpeg" alt="Nyathi Family" onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\'fas fa-crown\'></i>'"></div>
+        <div class="logo-text">
+          <h1>Nyathi Family Planner</h1>
+          <p>Legacy · Wealth · Future</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="user-badge">
+          <i class="fas fa-user-friends"></i>
+          <span id="userNameDisplay">Nyathi Family</span>
+        </div>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </div>
+
+    <button class="calendar-toggle-btn" id="calendarToggleBtn">
+      <i class="fas fa-calendar-alt"></i> Open Family Calendar <i class="fas fa-chevron-down"></i>
+    </button>
+    <div class="calendar-wrapper" id="calendarWrapper">
+      <div class="calendar-card">
+        <div class="calendar-header">
+          <h3 id="calendarMonthYear">January 2026</h3>
+          <div class="calendar-nav">
+            <button id="prevMonthBtn"><i class="fas fa-chevron-left"></i></button>
+            <button id="nextMonthBtn"><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="calendar-event-panel" id="calendarEventPanel">
+          <span><i class="fas fa-info-circle" style="color:var(--gold);"></i> Click a date to see or add a note</span>
+          <button class="btn btn-small" id="addCalendarEventBtn"><i class="fas fa-plus"></i> Add Note</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-flag-checkered"></i> Goals & Achievements</h2>
+          <span class="badge" id="goalCount">0 goals</span>
+        </div>
+        <div class="goal-list" id="goalList"></div>
+        <div class="input-group">
+          <input type="text" id="goalTitle" placeholder="New goal (e.g., Save R50,000)">
+          <select id="goalStatus">
+            <option value="pending">Pending</option>
+            <option value="progress">In Progress</option>
+            <option value="done">Achieved</option>
+          </select>
+          <button class="btn btn-small" id="addGoalBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div style="margin-top:12px; font-size:11.5px; color:var(--grey); display:flex; gap:12px; flex-wrap:wrap;">
+          <span><i class="fas fa-check-circle" style="color:#15803d;"></i> Achieved: <strong id="achievedCount">0</strong></span>
+          <span><i class="fas fa-hourglass-half" style="color:#b45309;"></i> Pending: <strong id="pendingCount">0</strong></span>
+          <span><i class="fas fa-chart-line" style="color:#1565c0;"></i> In Progress: <strong id="progressCount">0</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-coins"></i> Budget Tracker (ZAR)</h2>
+          <span class="badge" id="budgetBadge">House Project</span>
+        </div>
+        <div class="budget-summary">
+          <div class="budget-item">
+            <div class="budget-label">Total Budget</div>
+            <div class="budget-value" id="totalBudget">R0</div>
+          </div>
+          <div class="budget-item">
+            <div class="budget-label">Spent</div>
+            <div class="budget-value" id="totalSpent">R0</div>
+          </div>
+          <div class="budget-item">
+            <div class="budget-label">Remaining</div>
+            <div class="budget-value" id="totalRemaining">R0</div>
+          </div>
+        </div>
+        <div style="max-height:150px; overflow-y:auto; margin-bottom:10px;">
+          <table class="budget-table" id="budgetTable">
+            <thead><tr><th>Item</th><th>Budget</th><th>Spent</th><th>Left</th><th></th></tr></thead>
+            <tbody id="budgetBody"></tbody>
+          </table>
+        </div>
+        <div class="input-group">
+          <input type="text" id="budgetName" placeholder="Budget item (e.g., Foundation)">
+          <input type="number" id="budgetAmount" placeholder="Budget R" min="0" step="100">
+          <button class="btn btn-small" id="addBudgetBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div style="margin-top:6px; font-size:10.5px; color:var(--grey);">
+          <i class="fas fa-info-circle"></i> Click on "Spent" to open the update panel
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-piggy-bank"></i> Savings Goal Calculator</h2>
+          <span class="badge">ZAR</span>
+        </div>
+        <p style="font-size:11.5px; color:var(--grey); margin-bottom:10px;">Calculate how much you need to save monthly to reach a specific goal.</p>
+        <div class="input-group">
+          <input type="text" id="savingsItemName" placeholder="What are you saving for? (e.g., House Deposit)">
+          <input type="number" id="savingsTarget" placeholder="Target Amount (R)" min="0" step="100">
+        </div>
+        <div class="input-group" style="margin-top:8px;">
+          <input type="number" id="savingsMonths" placeholder="Months to save" min="1" step="1">
+          <input type="number" id="savingsCurrent" placeholder="Already saved (R)" min="0" step="50">
+          <button class="btn btn-small" id="calcSavingsBtn"><i class="fas fa-calculator"></i> Calculate</button>
+        </div>
+        <div class="calc-result" id="savingsResult" style="display:none;">
+          <div class="calc-result-row"><span>Goal:</span> <strong id="resGoalName">-</strong></div>
+          <div class="calc-result-row"><span>Target:</span> <strong id="resTarget">R0</strong></div>
+          <div class="calc-result-row"><span>Already Saved:</span> <strong id="resCurrent">R0</strong></div>
+          <div class="calc-result-row"><span>Still Needed:</span> <strong id="resNeeded">R0</strong></div>
+          <div class="calc-result-row"><span>Monthly Saving Required:</span> <strong id="resMonthly" style="color:var(--gold); font-size:15px;">R0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-chart-pie"></i> 50/30/20 Budgeter</h2>
+          <span class="badge">Assistant</span>
+        </div>
+        <p style="font-size:11.5px; color:var(--grey); margin-bottom:10px;">Enter your monthly household income to split it into Needs, Wants & Savings.</p>
+        <div class="input-group">
+          <input type="number" id="monthlyIncome" placeholder="Monthly Household Income (R)" min="0" step="500">
+          <button class="btn btn-small" id="calcBudgetBtn"><i class="fas fa-calculator"></i> Split</button>
+        </div>
+        <div class="calc-result" id="budgetResult" style="display:none;">
+          <div class="calc-result-row"><span>Income:</span> <strong id="resIncome">R0</strong></div>
+          <div class="calc-result-row"><span>Needs (50%):</span> <strong id="resNeeds">R0</strong></div>
+          <div class="calc-result-row"><span>Wants (30%):</span> <strong id="resWants">R0</strong></div>
+          <div class="calc-result-row"><span>Savings / Debt (20%):</span> <strong id="resSavings" style="color:var(--gold);">R0</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:18px;">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-trophy"></i> Accomplishments</h2>
+          <span class="badge" id="accomplishCount">0 done</span>
+        </div>
+        <div id="accomplishmentList" style="max-height:170px; overflow-y:auto; margin-bottom:9px;"></div>
+        <div class="input-group">
+          <input type="text" id="accomplishInput" placeholder="What did we achieve?">
+          <button class="btn btn-small btn-outline" id="addAccomplishBtn"><i class="fas fa-check"></i> Log</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-calendar-alt"></i> Year Review Planner</h2>
+          <span class="badge" id="reviewYearBadge">2026</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div style="display:flex; justify-content:space-between; border-bottom:1px dashed var(--grey-light); padding-bottom:7px; font-size:13px;">
+            <span><i class="fas fa-check-circle" style="color:var(--gold);"></i> Completed Goals</span>
+            <strong id="completedGoalsReview">0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px dashed var(--grey-light); padding-bottom:7px; font-size:13px;">
+            <span><i class="fas fa-times-circle" style="color:#b91c1c;"></i> Not Achieved Yet</span>
+            <strong id="notAchievedReview">0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom:1px dashed var(--grey-light); padding-bottom:7px; font-size:13px;">
+            <span><i class="fas fa-house"></i> House Project Budget Left</span>
+            <strong id="houseBudgetLeft">R0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <span><i class="fas fa-star" style="color:var(--gold);"></i> Accomplishments Logged</span>
+            <strong id="totalAccomplishments">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card house-project full-width">
+      <div class="card-header">
+        <h2><i class="fas fa-home"></i> House Build Project · Budget Tracker</h2>
+        <span class="badge">Active</span>
+      </div>
+      <div class="two-col">
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+            <span style="font-size:12.5px; font-weight:600;">Overall Progress</span>
+            <strong id="houseProgressPercent" style="color:var(--gold);">0%</strong>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="houseProgressFill" style="width:0%;"></div></div>
+          <div style="display:flex; justify-content:space-between; margin-top:11px; font-size:12.5px;">
+            <span>Total House Budget</span>
+            <strong id="houseTotalBudget">R0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12.5px;">
+            <span>Spent So Far</span>
+            <strong id="houseSpent">R0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12.5px;">
+            <span>Remaining</span>
+            <strong id="houseRemaining" style="color:var(--gold);">R0</strong>
+          </div>
+        </div>
+        <div>
+          <div class="input-group" style="margin-top:0;">
+            <input type="text" id="houseItemName" placeholder="House budget line (e.g., Roof)">
+            <input type="number" id="houseItemBudget" placeholder="Budget R" min="0" step="500">
+            <button class="btn btn-small" id="addHouseBudgetBtn"><i class="fas fa-plus"></i> Add</button>
+          </div>
+          <div style="margin-top:9px; font-size:11.5px; color:var(--grey);">
+            <i class="fas fa-lightbulb" style="color:var(--gold);"></i> House items are also added to the main budget table above.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <i class="fas fa-database" style="color:var(--gold);"></i> Data synced with Firebase Realtime Database · Nyathi Family Private Space<br>
+      <span class="developer-credit"><i class="fas fa-code"></i> Developed by SANDILE NYATHI</span> · © <span id="footerYear"></span> Nyathi Family Planner<br>
+      <a id="footerTermsLink" style="color:var(--gold); font-weight:600; cursor:pointer; text-decoration:none;">Terms & Conditions</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- DYNAMIC YEAR SETUP ----------
+    const CURRENT_YEAR = new Date().getFullYear();
+    document.getElementById('termsYear').textContent = CURRENT_YEAR;
+    document.getElementById('footerYear').textContent = CURRENT_YEAR;
+    document.getElementById('reviewYearBadge').textContent = CURRENT_YEAR;
+
+    // ---------- STARFIELD ----------
+    function initStarfield() {
+      const field = document.getElementById('starfield');
+      if (!field) return;
+      const starCount = 110;
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = (Math.random() * 3) + 's';
+        star.style.animationDuration = (2 + Math.random() * 3) + 's';
+        field.appendChild(star);
+      }
+      const glowCount = 16;
+      for (let i = 0; i < glowCount; i++) {
+        const glow = document.createElement('div');
+        glow.className = 'star-glow';
+        glow.style.left = Math.random() * 100 + '%';
+        glow.style.top = Math.random() * 100 + '%';
+        glow.style.animationDelay = (Math.random() * 2.5) + 's';
+        field.appendChild(glow);
+      }
+      const shootCount = 7;
+      for (let i = 0; i < shootCount; i++) {
+        const shoot = document.createElement('div');
+        shoot.className = 'shooting-star';
+        shoot.style.left = (Math.random() * 60 + 30) + '%';
+        shoot.style.top = (Math.random() * 40) + '%';
+        shoot.style.animationDelay = (Math.random() * 6) + 's';
+        shoot.style.animationDuration = (3 + Math.random() * 3) + 's';
+        field.appendChild(shoot);
+      }
+    }
+    initStarfield();
+
+    // ---------- FIREBASE CONFIG ----------
+    const firebaseConfig = {
+      apiKey: "AIzaSyBgD_gtzFK1guGyAE3qS8-Lz30c9PidqKA",
+      authDomain: "nyathi-planner.firebaseapp.com",
+      databaseURL: "https://nyathi-planner-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "nyathi-planner",
+      storageBucket: "nyathi-planner.firebasestorage.app",
+      messagingSenderId: "877815047626",
+      appId: "1:877815047626:web:57bc8bb14c807249f19b33",
+      measurementId: "G-9DWPDWJT7X"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+    let analytics = null;
+    try {
+      if (firebase.analytics) analytics = firebase.analytics();
+    } catch (e) { console.warn('Analytics init skipped:', e.message); }
+
+    try { auth.useDeviceLanguage(); } catch (e) { /* ignore */ }
+
+    // ---------- PRELOADER ----------
+    const preloader = document.getElementById('preloader');
+    const preloaderImg = document.getElementById('preloaderImg');
+    preloaderImg.src = "me.jpeg";
+    preloaderImg.onerror = function() {
+      this.src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22 viewBox=%220 0 180 180%22%3E%3Ccircle cx=%2290%22 cy=%2290%22 r=%2286%22 fill=%22%230b0d0f%22 stroke=%22%23c9a227%22 stroke-width=%224%22/%3E%3Ctext x=%2290%22 y=%22105%22 font-family=%22Playfair Display, Arial%22 font-size=%2230%22 fill=%22%23c9a227%22 text-anchor=%22middle%22%3ENF%3C/text%3E%3C/svg%3E';
+    };
+    setTimeout(() => { preloader.classList.add('hidden'); }, 5500);
+
+    // ---------- UTILITIES ----------
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    function sanitizeText(str) {
+      if (!str) return '';
+      return String(str).replace(/[<>]/g, '').trim();
+    }
+    const formatMoney = (amount) => {
+      return new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount || 0).replace('ZAR', 'R');
+    };
+
+    // ---------- MODAL CLOSE HELPERS ----------
+    function setupModalClose(modalEl, closeFn) {
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) closeFn();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalEl.classList.contains('open')) closeFn();
+      });
+    }
+
+    // ---------- TERMS MODAL ----------
+    const termsModal = document.getElementById('termsModal');
+    function openTermsModal(e) { if (e) e.preventDefault(); termsModal.classList.add('open'); }
+    function closeTermsModal() { termsModal.classList.remove('open'); }
+    document.getElementById('openTermsLink').addEventListener('click', openTermsModal);
+    document.getElementById('openTermsLinkReg').addEventListener('click', openTermsModal);
+    document.getElementById('openTermsLinkPhone').addEventListener('click', openTermsModal);
+    document.getElementById('footerTermsLink').addEventListener('click', openTermsModal);
+    document.getElementById('closeTermsBtn').addEventListener('click', closeTermsModal);
+    document.getElementById('termsCloseX').addEventListener('click', closeTermsModal);
+    setupModalClose(termsModal, closeTermsModal);
+
+    // ---------- SPENT MODAL ----------
+    const spentModal = document.getElementById('spentModal');
+    const spentInput = document.getElementById('spentInput');
+    const spentPreviewValue = document.getElementById('spentPreviewValue');
+    let spentTargetKey = null;
+    let spentTargetBudget = 0;
+
+    function openSpentModal(key) {
+      const item = currentData.budgetItems?.[key];
+      if (!key || !item) return;
+      spentTargetKey = key;
+      spentTargetBudget = Number(item.budget) || 0;
+      document.getElementById('spentItemName').textContent = item.name || 'Item';
+      document.getElementById('spentItemBudget').textContent = formatMoney(spentTargetBudget);
+      spentInput.value = item.spent || 0;
+      updateSpentPreview();
+      spentModal.classList.add('open');
+      setTimeout(() => spentInput.focus(), 120);
+    }
+    function closeSpentModal() {
+      spentModal.classList.remove('open');
+      spentTargetKey = null;
+    }
+    function updateSpentPreview() {
+      const val = parseFloat(spentInput.value) || 0;
+      const remaining = spentTargetBudget - val;
+      spentPreviewValue.textContent = formatMoney(remaining);
+      spentPreviewValue.style.color = remaining >= 0 ? '#e5c158' : '#ff6b6b';
+    }
+    spentInput.addEventListener('input', updateSpentPreview);
+    document.getElementById('spentCloseX').addEventListener('click', closeSpentModal);
+    document.getElementById('spentCancelBtn').addEventListener('click', closeSpentModal);
+    setupModalClose(spentModal, closeSpentModal);
+    document.getElementById('spentSaveBtn').addEventListener('click', () => {
+      if (!spentTargetKey) return;
+      const newSpent = parseFloat(spentInput.value);
+      if (isNaN(newSpent) || newSpent < 0) { alert('Please enter a valid amount.'); return; }
+
+      const item = currentData.budgetItems[spentTargetKey];
+      const itemName = item.name;
+      const uid = currentAuthUser ? currentAuthUser.uid : null;
+      const updates = {};
+      updates[FAMILY_NODE + '/budgetItems/' + spentTargetKey + '/spent'] = newSpent;
+      updates[FAMILY_NODE + '/budgetItems/' + spentTargetKey + '/updatedAt'] = firebase.database.ServerValue.TIMESTAMP;
+      updates[FAMILY_NODE + '/budgetItems/' + spentTargetKey + '/updatedBy'] = uid;
+
+      const houseEntries = Object.entries(currentData.houseBudgetItems || {});
+      const match = houseEntries.find(([k, h]) => h.name === itemName);
+      if (match) {
+        updates[FAMILY_NODE + '/houseBudgetItems/' + match[0] + '/spent'] = newSpent;
+        updates[FAMILY_NODE + '/houseBudgetItems/' + match[0] + '/updatedAt'] = firebase.database.ServerValue.TIMESTAMP;
+        updates[FAMILY_NODE + '/houseBudgetItems/' + match[0] + '/updatedBy'] = uid;
+      }
+      db.ref().update(updates).then(closeSpentModal).catch(err => {
+        alert('Could not save: ' + err.message);
+      });
+    });
+
+    // ---------- CALENDAR NOTE MODAL ----------
+    const calendarModal = document.getElementById('calendarModal');
+    const calendarNoteInput = document.getElementById('calendarNoteInput');
+    const calendarPreviewValue = document.getElementById('calendarPreviewValue');
+    let calendarTargetKey = null;
+
+    function openCalendarModal(key) {
+      if (!key) return;
+      calendarTargetKey = key;
+      const eventObj = currentData.calendarEvents?.[key];
+      const existing = eventObj ? (typeof eventObj === 'string' ? eventObj : (eventObj.note || '')) : '';
+      document.getElementById('calendarDateLabel').textContent = key;
+      const parts = key.split('-');
+      const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      document.getElementById('calendarDateDay').textContent = dayNames[dateObj.getDay()] || '—';
+      calendarNoteInput.value = existing;
+      updateCalendarPreview();
+      calendarModal.classList.add('open');
+      setTimeout(() => calendarNoteInput.focus(), 120);
+    }
+    function closeCalendarModal() {
+      calendarModal.classList.remove('open');
+      calendarTargetKey = null;
+    }
+    function updateCalendarPreview() {
+      const val = calendarNoteInput.value.trim();
+      calendarPreviewValue.textContent = val ? val : 'No note yet';
+    }
+    calendarNoteInput.addEventListener('input', updateCalendarPreview);
+    document.getElementById('calendarCloseX').addEventListener('click', closeCalendarModal);
+    document.getElementById('calendarCancelBtn').addEventListener('click', closeCalendarModal);
+    setupModalClose(calendarModal, closeCalendarModal);
+    document.getElementById('calendarSaveBtn').addEventListener('click', () => {
+      if (!calendarTargetKey) return;
+      const note = calendarNoteInput.value.trim();
+      const noteRef = db.ref(FAMILY_NODE + '/calendarEvents/' + calendarTargetKey);
+      const promise = note === '' ? noteRef.remove() : noteRef.set({
+        note: note,
+        updatedBy: currentAuthUser ? currentAuthUser.uid : null,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      promise.then(() => { closeCalendarModal(); renderCalendar(); }).catch(err => {
+        alert('Could not save note: ' + err.message);
+      });
+    });
+
+    // ---------- LOGOUT CONFIRM MODAL ----------
+    const logoutModal = document.getElementById('logoutModal');
+    const logoutUserName = document.getElementById('logoutUserName');
+    function openLogoutModal() {
+      const nameEl = document.getElementById('userNameDisplay');
+      logoutUserName.textContent = nameEl ? nameEl.textContent : 'Nyathi Family';
+      logoutModal.classList.add('open');
+    }
+    function closeLogoutModal() {
+      logoutModal.classList.remove('open');
+    }
+    document.getElementById('logoutBtn').addEventListener('click', openLogoutModal);
+    document.getElementById('logoutCloseX').addEventListener('click', closeLogoutModal);
+    document.getElementById('logoutCancelBtn').addEventListener('click', closeLogoutModal);
+    setupModalClose(logoutModal, closeLogoutModal);
+    document.getElementById('logoutConfirmBtn').addEventListener('click', async () => {
+      closeLogoutModal();
+      try {
+        await auth.signOut();
+      } catch (err) {
+        console.error('Logout error:', err);
+      }
+      localStorage.removeItem('nyathiRemember');
+      isRemembered = false;
+      stopInactivityWatcher();
+    });
+
+    // ---------- AUTH ELEMENTS ----------
+    const authScreen = document.getElementById('authScreen');
+    const app = document.getElementById('app');
+    const toggleLoginBtn = document.getElementById('toggleLoginBtn');
+    const toggleRegisterBtn = document.getElementById('toggleRegisterBtn');
+    const modeSwitcherPill = document.getElementById('modeSwitcherPill');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const forgotForm = document.getElementById('forgotForm');
+    const authError = document.getElementById('authError');
+    const authSuccess = document.getElementById('authSuccess');
+    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+    const backToLoginLink = document.getElementById('backToLoginLink');
+    const goToRegisterLink = document.getElementById('goToRegisterLink');
+    const goToLoginLink = document.getElementById('goToLoginLink');
+    const loginTermsCheck = document.getElementById('loginTermsCheck');
+    const registerTermsCheck = document.getElementById('registerTermsCheck');
+
+    let currentPane = 'login';
+    function setActivePane(paneName) {
+      if (paneName === currentPane) return;
+      const panes = { login: loginForm, register: registerForm, forgot: forgotForm };
+      Object.keys(panes).forEach(key => {
+        panes[key].classList.remove('active');
+      });
+      panes[paneName].classList.add('active');
+
+      if (paneName === 'register') {
+        modeSwitcherPill.style.transform = 'translateX(100%)';
+        toggleRegisterBtn.classList.add('active');
+        toggleLoginBtn.classList.remove('active');
+      } else if (paneName === 'login') {
+        modeSwitcherPill.style.transform = 'translateX(0%)';
+        toggleLoginBtn.classList.add('active');
+        toggleRegisterBtn.classList.remove('active');
+      }
+
+      currentPane = paneName;
+      authError.classList.remove('show');
+      authSuccess.classList.remove('show');
+    }
+    function switchToLogin() { setActivePane('login'); }
+    function switchToRegister() { setActivePane('register'); }
+    function switchToForgot() { setActivePane('forgot'); }
+
+    toggleLoginBtn.addEventListener('click', switchToLogin);
+    toggleRegisterBtn.addEventListener('click', switchToRegister);
+    goToRegisterLink.addEventListener('click', (e) => { e.preventDefault(); switchToRegister(); });
+    goToLoginLink.addEventListener('click', (e) => { e.preventDefault(); switchToLogin(); });
+    forgotPasswordLink.addEventListener('click', (e) => { e.preventDefault(); switchToForgot(); });
+    backToLoginLink.addEventListener('click', (e) => { e.preventDefault(); switchToLogin(); });
+
+    function showError(msg) {
+      authError.textContent = msg;
+      authError.classList.add('show');
+      authSuccess.classList.remove('show');
+    }
+    function showSuccess(msg) {
+      authSuccess.textContent = msg;
+      authSuccess.classList.add('show');
+      authError.classList.remove('show');
+    }
+    function hideError() {
+      authError.classList.remove('show');
+      authSuccess.classList.remove('show');
+    }
+
+    // ---------- PHONE AUTH ----------
+    const emailLoginFlow = document.getElementById('emailLoginFlow');
+    const phoneLoginFlow = document.getElementById('phoneLoginFlow');
+    const switchToPhoneLoginBtn = document.getElementById('switchToPhoneLoginBtn');
+    const backToEmailLoginBtn = document.getElementById('backToEmailLoginBtn');
+    const phoneStep1 = document.getElementById('phoneStep1');
+    const phoneStep2 = document.getElementById('phoneStep2');
+    const phoneNumberInput = document.getElementById('phoneNumberInput');
+    const phoneTermsCheck = document.getElementById('phoneTermsCheck');
+    const sendCodeBtn = document.getElementById('sendCodeBtn');
+    const otpInput = document.getElementById('otpInput');
+    const verifyCodeBtn = document.getElementById('verifyCodeBtn');
+    const backToPhoneStep1Btn = document.getElementById('backToPhoneStep1Btn');
+
+    let confirmationResult = null;
+    let recaptchaVerifier = null;
+
+    switchToPhoneLoginBtn.addEventListener('click', () => {
+      hideError();
+      emailLoginFlow.style.display = 'none';
+      phoneLoginFlow.classList.add('active');
+      phoneStep1.style.display = 'block';
+      phoneStep2.style.display = 'none';
+      setupRecaptcha();
+    });
+    backToEmailLoginBtn.addEventListener('click', () => {
+      hideError();
+      phoneLoginFlow.classList.remove('active');
+      emailLoginFlow.style.display = 'block';
+      phoneStep1.style.display = 'block';
+      phoneStep2.style.display = 'none';
+    });
+    backToPhoneStep1Btn.addEventListener('click', () => {
+      hideError();
+      phoneStep2.style.display = 'none';
+      phoneStep1.style.display = 'block';
+      otpInput.value = '';
+    });
+
+    function setupRecaptcha() {
+      if (recaptchaVerifier) return;
+      try {
+        recaptchaVerifier = new firebase.auth.RecaptchaVerifier('sendCodeBtn', {
+          'size': 'invisible',
+          'callback': () => { /* handled by signInWithPhoneNumber */ }
+        });
+        recaptchaVerifier.render().catch(() => {});
+      } catch (e) {
+        console.warn('reCAPTCHA init error:', e.message);
+      }
+    }
+
+    sendCodeBtn.addEventListener('click', async () => {
+      hideError();
+      if (!phoneTermsCheck.checked) {
+        showError('You must agree to the Terms & Conditions before using phone sign-in.');
+        return;
+      }
+      const phoneNumber = phoneNumberInput.value.trim();
+      if (!phoneNumber) {
+        showError('Please enter your phone number with country code (e.g., +27821234567).');
+        return;
+      }
+      if (!recaptchaVerifier) setupRecaptcha();
+      sendCodeBtn.disabled = true;
+      sendCodeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+      try {
+        confirmationResult = await auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier);
+        showSuccess('Verification code sent! Check your SMS.');
+        phoneStep1.style.display = 'none';
+        phoneStep2.style.display = 'block';
+        setTimeout(() => otpInput.focus(), 150);
+        if (analytics) analytics.logEvent('phone_sign_in_code_sent');
+      } catch (err) {
+        console.error('Phone auth error:', err);
+        let msg = 'Could not send verification code. Please try again.';
+        if (err.code === 'auth/invalid-phone-number') msg = 'Invalid phone number. Use format +27821234567.';
+        else if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Please try again later.';
+        else if (err.code === 'auth/operation-not-allowed') msg = 'Phone sign-in is not enabled in Firebase Console.';
+        else if (err.code === 'auth/unauthorized-domain') msg = 'This domain is not authorized for phone sign-in. Add it in Firebase Console → Authentication → Settings → Authorized domains.';
+        else if (err.code === 'auth/captcha-check-failed') msg = 'reCAPTCHA verification failed. Please refresh and try again.';
+        else if (err.code === 'auth/quota-exceeded') msg = 'SMS quota exceeded. Try again later.';
+        else if (err.message) msg = 'Phone auth error: ' + err.message;
+        showError(msg);
+        try {
+          if (recaptchaVerifier) {
+            const widgetId = await recaptchaVerifier.render();
+            if (window.grecaptcha) window.grecaptcha.reset(widgetId);
+          }
+        } catch (e) { /* ignore */ }
+      } finally {
+        sendCodeBtn.disabled = false;
+        sendCodeBtn.innerHTML = '<i class="fas fa-sms"></i> Send Verification Code';
+      }
+    });
+
+    verifyCodeBtn.addEventListener('click', async () => {
+      hideError();
+      const code = otpInput.value.trim();
+      if (!code || code.length !== 6) {
+        showError('Please enter the 6-digit verification code from your SMS.');
+        return;
+      }
+      if (!confirmationResult) {
+        showError('Please request a verification code first.');
+        return;
+      }
+      verifyCodeBtn.disabled = true;
+      verifyCodeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+      try {
+        await confirmationResult.confirm(code);
+        if (analytics) analytics.logEvent('phone_sign_in_success');
+      } catch (err) {
+        console.error('Code verify error:', err);
+        let msg = 'Invalid verification code. Please try again.';
+        if (err.code === 'auth/invalid-verification-code') msg = 'Incorrect verification code. Check the SMS and try again.';
+        else if (err.code === 'auth/code-expired') msg = 'Verification code expired. Request a new one.';
+        else if (err.code === 'auth/credential-already-in-use') msg = 'This phone number is already linked to another account.';
+        else if (err.message) msg = 'Verification error: ' + err.message;
+        showError(msg);
+      } finally {
+        verifyCodeBtn.disabled = false;
+        verifyCodeBtn.innerHTML = '<i class="fas fa-check-circle"></i> Verify & Sign In';
+      }
+    });
+
+    // ---------- AUTH STATE ----------
+    let currentAuthUser = null;
+    let unsubscribeListener = null;
+
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        currentAuthUser = user;
+        let displayName = user.email || user.phoneNumber || 'Nyathi Family';
+        try {
+          const snap = await db.ref('users/' + user.uid).once('value');
+          if (snap.exists()) {
+            const data = snap.val();
+            displayName = data.fullName || data.name || user.email || user.phoneNumber || 'Nyathi Family';
+          }
+        } catch (e) { /* ignore */ }
+        showApp({ uid: user.uid, name: displayName });
+      } else {
+        currentAuthUser = null;
+        if (unsubscribeListener) { unsubscribeListener(); unsubscribeListener = null; }
+        showAuth();
+      }
+    });
+
+    function showAuth() {
+      authScreen.style.display = 'block';
+      app.style.display = 'none';
+      hideError();
+      stopInactivityWatcher();
+      if (phoneLoginFlow) {
+        phoneLoginFlow.classList.remove('active');
+        emailLoginFlow.style.display = 'block';
+        phoneStep1.style.display = 'block';
+        phoneStep2.style.display = 'none';
+      }
+    }
+    function showApp(user) {
+      authScreen.style.display = 'none';
+      app.style.display = 'block';
+      document.getElementById('userNameDisplay').textContent = user.name;
+      setupRealtimeListener();
+      if (!isRemembered) startInactivityWatcher();
+    }
+
+    // ---------- LOGIN ----------
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+      if (!loginTermsCheck.checked) { showError('You must agree to the Terms & Conditions before logging in.'); return; }
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const remember = document.getElementById('rememberMe').checked;
+      if (!email || !password) { showError('Please fill in all fields.'); return; }
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        if (remember) {
+          localStorage.setItem('nyathiRemember', '1');
+          isRemembered = true;
+          stopInactivityWatcher();
+        } else {
+          localStorage.setItem('nyathiRemember', '0');
+          isRemembered = false;
+        }
+        if (analytics) analytics.logEvent('login', { method: 'email' });
+      } catch (err) {
+        let msg = 'Login failed. Please check your email and password.';
+        if (err.code === 'auth/user-not-found') msg = 'No account found with that email.';
+        else if (err.code === 'auth/wrong-password') msg = 'Incorrect password.';
+        else if (err.code === 'auth/invalid-email') msg = 'Invalid email address.';
+        else if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Try again later.';
+        else if (err.code === 'auth/operation-not-allowed') msg = 'Email/Password sign-in is not enabled in Firebase Console.';
+        else if (err.code === 'auth/api-key-not-valid' || err.code === 'auth/invalid-api-key') msg = 'Firebase API key is invalid. Check your firebaseConfig.';
+        showError(msg);
+      } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+      }
+    });
+
+    // ---------- REGISTER ----------
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+      if (!registerTermsCheck.checked) { showError('You must agree to the Terms & Conditions before registering.'); return; }
+      const fullName = sanitizeText(document.getElementById('registerName').value);
+      const email = document.getElementById('registerEmail').value.trim();
+      const password = document.getElementById('registerPassword').value;
+      const confirm = document.getElementById('registerConfirm').value;
+      if (!fullName || !email || !password) { showError('Please fill in all fields.'); return; }
+      if (password.length < 6) { showError('Password must be at least 6 characters.'); return; }
+      if (password !== confirm) { showError('Passwords do not match.'); return; }
+      const btn = document.getElementById('registerSubmitBtn');
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        await db.ref('users/' + cred.user.uid).set({
+          fullName: fullName,
+          email: email,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+        if (analytics) analytics.logEvent('sign_up', { method: 'email' });
+      } catch (err) {
+        let msg = 'Registration failed. Please try again.';
+        if (err.code === 'auth/email-already-in-use') msg = 'This email is already registered. Please login.';
+        else if (err.code === 'auth/invalid-email') msg = 'Invalid email address.';
+        else if (err.code === 'auth/weak-password') msg = 'Password is too weak.';
+        else if (err.code === 'auth/operation-not-allowed') msg = 'Email/Password sign-in is not enabled in Firebase Console.';
+        else if (err.code === 'auth/api-key-not-valid' || err.code === 'auth/invalid-api-key') msg = 'Firebase API key is invalid. Check your firebaseConfig.';
+        else if (err.code === 'PERMISSION_DENIED') msg = 'Database rules blocked the write. Check Realtime Database rules.';
+        else if (err.message) msg = 'Registration failed: ' + err.message;
+        showError(msg);
+      } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-plus"></i> Register';
+      }
+    });
+
+    // ---------- FORGOT PASSWORD ----------
+    document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+      const email = document.getElementById('forgotEmail').value.trim();
+      if (!email) { showError('Please enter your email address.'); return; }
+      const btn = document.getElementById('forgotSubmitBtn');
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showSuccess('Password reset email sent! Check your inbox.');
+        setTimeout(() => { switchToLogin(); }, 3000);
+      } catch (err) {
+        let msg = 'Could not send reset email.';
+        if (err.code === 'auth/user-not-found') msg = 'No account found with that email.';
+        else if (err.code === 'auth/invalid-email') msg = 'Invalid email address.';
+        showError(msg);
+      } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-key"></i> Send Reset Email';
+      }
+    });
+
+    // ---------- INACTIVITY AUTO-LOGOUT ----------
+    const REMEMBER_KEY = 'nyathiRemember';
+    const SESSION_TIMEOUT_MS = 90 * 1000;
+    let countdownInterval = null;
+    let isRemembered = false;
+
+    const inactivityToast = document.getElementById('inactivityToast');
+    const inactivityText = document.getElementById('inactivityText');
+
+    function startInactivityWatcher() {
+      stopInactivityWatcher();
+      if (isRemembered) return;
+      let remaining = SESSION_TIMEOUT_MS;
+      const resetCountdown = () => {
+        if (isRemembered) return;
+        remaining = SESSION_TIMEOUT_MS;
+        inactivityToast.classList.remove('show');
+        updateCountdownDisplay(remaining);
+      };
+      const events = ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
+      events.forEach(ev => window.addEventListener(ev, resetCountdown, { passive: true }));
+
+      updateCountdownDisplay(remaining);
+      inactivityToast.classList.add('show');
+
+      countdownInterval = setInterval(() => {
+        if (isRemembered) return;
+        remaining -= 1000;
+        if (remaining <= 0) {
+          stopInactivityWatcher();
+          auth.signOut();
+          localStorage.removeItem(REMEMBER_KEY);
+        } else {
+          updateCountdownDisplay(remaining);
+        }
+      }, 1000);
+    }
+    function updateCountdownDisplay(ms) {
+      const totalSec = Math.ceil(ms / 1000);
+      const min = Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
+      inactivityText.textContent = `Auto logout in ${min}:${sec.toString().padStart(2, '0')}`;
+    }
+    function stopInactivityWatcher() {
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      inactivityToast.classList.remove('show');
+    }
+
+    // ---------- DATA MODEL ----------
+    const FAMILY_NODE = "nyathiFamily";
+    let currentData = {
+      goals: {},
+      budgetItems: {},
+      accomplishments: {},
+      houseBudgetItems: {},
+      calendarEvents: {}
+    };
+
+    const goalListEl = document.getElementById('goalList');
+    const goalCountEl = document.getElementById('goalCount');
+    const achievedCountEl = document.getElementById('achievedCount');
+    const pendingCountEl = document.getElementById('pendingCount');
+    const progressCountEl = document.getElementById('progressCount');
+    const completedGoalsReviewEl = document.getElementById('completedGoalsReview');
+    const notAchievedReviewEl = document.getElementById('notAchievedReview');
+    const houseBudgetLeftEl = document.getElementById('houseBudgetLeft');
+    const totalAccomplishmentsEl = document.getElementById('totalAccomplishments');
+    const accomplishmentListEl = document.getElementById('accomplishmentList');
+    const accomplishCountEl = document.getElementById('accomplishCount');
+    const budgetBodyEl = document.getElementById('budgetBody');
+    const totalBudgetEl = document.getElementById('totalBudget');
+    const totalSpentEl = document.getElementById('totalSpent');
+    const totalRemainingEl = document.getElementById('totalRemaining');
+    const houseProgressPercentEl = document.getElementById('houseProgressPercent');
+    const houseProgressFillEl = document.getElementById('houseProgressFill');
+    const houseTotalBudgetEl = document.getElementById('houseTotalBudget');
+    const houseSpentEl = document.getElementById('houseSpent');
+    const houseRemainingEl = document.getElementById('houseRemaining');
+
+    function renderAll() {
+      renderGoals();
+      renderBudgetTable();
+      renderAccomplishments();
+      renderHouseProject();
+      renderCalendar();
+    }
+
+    function renderGoals() {
+      const goals = currentData.goals || {};
+      const entries = Object.entries(goals);
+      goalListEl.innerHTML = '';
+      let achieved = 0, pending = 0, progress = 0;
+      entries.forEach(([key, goal]) => {
+        const status = goal.status || 'pending';
+        let statusClass = 'status-pending';
+        let statusLabel = 'Pending';
+        if (status === 'done') { statusClass = 'status-done'; statusLabel = 'Achieved'; achieved++; }
+        else if (status === 'progress') { statusClass = 'status-progress'; statusLabel = 'In Progress'; progress++; }
+        else { pending++; }
+        const item = document.createElement('div');
+        item.className = 'goal-item';
+        item.innerHTML = `
+          <div class="goal-info">
+            <div class="goal-title"><i class="fas fa-flag"></i> ${escapeHtml(goal.title || 'Untitled')}</div>
+            <div class="goal-meta">
+              <span class="status-badge ${statusClass}">${statusLabel}</span>
+            </div>
+          </div>
+          <i class="fas fa-trash action-icon" data-key="${escapeHtml(key)}" title="Delete"></i>
+        `;
+        item.querySelector('.fa-trash').addEventListener('click', () => {
+          db.ref(FAMILY_NODE + '/goals/' + key).remove();
+        });
+        goalListEl.appendChild(item);
+      });
+      goalCountEl.textContent = entries.length + ' goals';
+      achievedCountEl.textContent = achieved;
+      pendingCountEl.textContent = pending;
+      progressCountEl.textContent = progress;
+      completedGoalsReviewEl.textContent = achieved;
+      notAchievedReviewEl.textContent = entries.length - achieved;
+    }
+
+    function renderBudgetTable() {
+      const items = currentData.budgetItems || {};
+      const entries = Object.entries(items);
+      budgetBodyEl.innerHTML = '';
+      let totalBudget = 0, totalSpent = 0;
+
+      entries.forEach(([key, item]) => {
+        const budget = Number(item.budget) || 0;
+        const spent = Number(item.spent) || 0;
+        const left = budget - spent;
+        totalBudget += budget;
+        totalSpent += spent;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(item.name || 'Item')}</td>
+          <td>${formatMoney(budget)}</td>
+          <td><span class="spent-trigger" data-key="${escapeHtml(key)}"><i class="fas fa-pen"></i> ${formatMoney(spent)}</span></td>
+          <td class="${left >= 0 ? 'positive' : 'negative'}">${formatMoney(left)}</td>
+          <td><i class="fas fa-trash action-icon" data-key="${escapeHtml(key)}" title="Delete"></i></td>
+        `;
+        tr.querySelector('.spent-trigger').addEventListener('click', () => openSpentModal(key));
+        tr.querySelector('.fa-trash').addEventListener('click', () => {
+          db.ref(FAMILY_NODE + '/budgetItems/' + key).remove();
+        });
+        budgetBodyEl.appendChild(tr);
+      });
+
+      totalBudgetEl.textContent = formatMoney(totalBudget);
+      totalSpentEl.textContent = formatMoney(totalSpent);
+      totalRemainingEl.textContent = formatMoney(totalBudget - totalSpent);
+    }
+
+    function renderAccomplishments() {
+      const acc = currentData.accomplishments || {};
+      const entries = Object.entries(acc);
+      accomplishmentListEl.innerHTML = '';
+      entries.forEach(([key, item]) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <div class="list-item-left">
+            <i class="fas fa-trophy"></i>
+            <span>${escapeHtml(item.text || '')}</span>
+            <small>${item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''}</small>
+          </div>
+          <i class="fas fa-trash action-icon" data-key="${escapeHtml(key)}" title="Delete"></i>
+        `;
+        div.querySelector('.fa-trash').addEventListener('click', () => {
+          db.ref(FAMILY_NODE + '/accomplishments/' + key).remove();
+        });
+        accomplishmentListEl.appendChild(div);
+      });
+      accomplishCountEl.textContent = entries.length + ' done';
+      totalAccomplishmentsEl.textContent = entries.length;
+    }
+
+    function renderHouseProject() {
+      const items = currentData.houseBudgetItems || {};
+      const entries = Object.entries(items);
+      let totalBudget = 0, totalSpent = 0;
+      entries.forEach(([, item]) => {
+        totalBudget += Number(item.budget) || 0;
+        totalSpent += Number(item.spent) || 0;
+      });
+      const remaining = totalBudget - totalSpent;
+      const percent = totalBudget > 0 ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0;
+
+      houseTotalBudgetEl.textContent = formatMoney(totalBudget);
+      houseSpentEl.textContent = formatMoney(totalSpent);
+      houseRemainingEl.textContent = formatMoney(remaining);
+      houseProgressPercentEl.textContent = percent + '%';
+      houseProgressFillEl.style.width = percent + '%';
+      houseBudgetLeftEl.textContent = formatMoney(remaining);
+    }
+
+    // ---------- CALENDAR ----------
+    let calendarDate = new Date();
+    const calendarGrid = document.getElementById('calendarGrid');
+    const calendarMonthYear = document.getElementById('calendarMonthYear');
+    const calendarEventPanel = document.getElementById('calendarEventPanel');
+    const calendarToggleBtn = document.getElementById('calendarToggleBtn');
+    const calendarWrapper = document.getElementById('calendarWrapper');
+    let selectedCalendarKey = null;
+
+    calendarToggleBtn.addEventListener('click', () => {
+      const isOpen = calendarWrapper.classList.toggle('open');
+      calendarToggleBtn.classList.toggle('active', isOpen);
+      if (isOpen) renderCalendar();
+    });
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      calendarDate.setMonth(calendarDate.getMonth() - 1);
+      renderCalendar();
+    });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      calendarDate.setMonth(calendarDate.getMonth() + 1);
+      renderCalendar();
+    });
+    document.getElementById('addCalendarEventBtn').addEventListener('click', () => {
+      const todayKey = formatDateKey(new Date());
+      openCalendarModal(selectedCalendarKey || todayKey);
+    });
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function renderCalendar() {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      calendarMonthYear.textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayKey = formatDateKey(new Date());
+
+      calendarGrid.innerHTML = '';
+      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'calendar-day-name';
+        el.textContent = d;
+        calendarGrid.appendChild(el);
+      });
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'calendar-day empty';
+        calendarGrid.appendChild(empty);
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const cell = document.createElement('div');
+        cell.className = 'calendar-day';
+        if (key === todayKey) cell.classList.add('today');
+        if (currentData.calendarEvents && currentData.calendarEvents[key]) cell.classList.add('has-event');
+        cell.textContent = day;
+        cell.addEventListener('click', () => {
+          selectedCalendarKey = key;
+          const eventObj = currentData.calendarEvents?.[key];
+          const note = eventObj ? (typeof eventObj === 'string' ? eventObj : (eventObj.note || '')) : '';
+          calendarEventPanel.innerHTML = `
+            <span><strong>${key}</strong> · ${note ? escapeHtml(note) : 'No note yet'}</span>
+            <button class="btn btn-small" id="editCalendarEventBtn"><i class="fas fa-pen"></i> ${note ? 'Edit' : 'Add'} Note</button>
+          `;
+          document.getElementById('editCalendarEventBtn').addEventListener('click', () => openCalendarModal(key));
+        });
+        calendarGrid.appendChild(cell);
+      }
+    }
+
+    // ---------- REALTIME LISTENER ----------
+    function setupRealtimeListener() {
+      if (unsubscribeListener) unsubscribeListener();
+      const familyRef = db.ref(FAMILY_NODE);
+      const listener = familyRef.on('value', (snap) => {
+        const data = snap.val() || {};
+        currentData = {
+          goals: data.goals || {},
+          budgetItems: data.budgetItems || {},
+          accomplishments: data.accomplishments || {},
+          houseBudgetItems: data.houseBudgetItems || {},
+          calendarEvents: data.calendarEvents || {}
+        };
+        renderAll();
+      }, (err) => {
+        console.error('Realtime listener error:', err);
+      });
+      unsubscribeListener = () => familyRef.off('value', listener);
+    }
+
+    // ---------- ADD GOAL ----------
+    document.getElementById('addGoalBtn').addEventListener('click', () => {
+      const title = sanitizeText(document.getElementById('goalTitle').value);
+      const status = document.getElementById('goalStatus').value;
+      if (!title) return;
+      db.ref(FAMILY_NODE + '/goals').push({
+        title: title,
+        status: status,
+        createdBy: currentAuthUser ? currentAuthUser.uid : null,
+        createdAt: firebase.database.ServerValue.TIMESTAMP,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      document.getElementById('goalTitle').value = '';
+    });
+
+    // ---------- ADD BUDGET ----------
+    document.getElementById('addBudgetBtn').addEventListener('click', () => {
+      const name = sanitizeText(document.getElementById('budgetName').value);
+      const amount = parseFloat(document.getElementById('budgetAmount').value);
+      if (!name || isNaN(amount) || amount < 0) return;
+      db.ref(FAMILY_NODE + '/budgetItems').push({
+        name: name,
+        budget: amount,
+        spent: 0,
+        createdBy: currentAuthUser ? currentAuthUser.uid : null,
+        createdAt: firebase.database.ServerValue.TIMESTAMP,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      document.getElementById('budgetName').value = '';
+      document.getElementById('budgetAmount').value = '';
+    });
+
+    // ---------- ADD HOUSE BUDGET ----------
+    document.getElementById('addHouseBudgetBtn').addEventListener('click', () => {
+      const name = sanitizeText(document.getElementById('houseItemName').value);
+      const amount = parseFloat(document.getElementById('houseItemBudget').value);
+      if (!name || isNaN(amount) || amount < 0) return;
+      const uid = currentAuthUser ? currentAuthUser.uid : null;
+      const updates = {};
+      const houseKey = db.ref(FAMILY_NODE + '/houseBudgetItems').push().key;
+      const budgetKey = db.ref(FAMILY_NODE + '/budgetItems').push().key;
+      updates[FAMILY_NODE + '/houseBudgetItems/' + houseKey] = {
+        name, budget: amount, spent: 0, createdBy: uid,
+        createdAt: firebase.database.ServerValue.TIMESTAMP,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      };
+      updates[FAMILY_NODE + '/budgetItems/' + budgetKey] = {
+        name, budget: amount, spent: 0, createdBy: uid,
+        createdAt: firebase.database.ServerValue.TIMESTAMP,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      };
+      db.ref().update(updates);
+      document.getElementById('houseItemName').value = '';
+      document.getElementById('houseItemBudget').value = '';
+    });
+
+    // ---------- ADD ACCOMPLISHMENT ----------
+    document.getElementById('addAccomplishBtn').addEventListener('click', () => {
+      const text = sanitizeText(document.getElementById('accomplishInput').value);
+      if (!text) return;
+      db.ref(FAMILY_NODE + '/accomplishments').push({
+        text: text,
+        createdBy: currentAuthUser ? currentAuthUser.uid : null,
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      document.getElementById('accomplishInput').value = '';
+    });
+
+    // ---------- CALCULATORS ----------
+    document.getElementById('calcSavingsBtn').addEventListener('click', () => {
+      const goalName = sanitizeText(document.getElementById('savingsItemName').value) || 'Savings Goal';
+      const target = parseFloat(document.getElementById('savingsTarget').value);
+      const months = parseInt(document.getElementById('savingsMonths').value, 10);
+      const current = parseFloat(document.getElementById('savingsCurrent').value) || 0;
+      if (isNaN(target) || target <= 0 || isNaN(months) || months <= 0) {
+        alert('Please enter a valid target amount and number of months.');
+        return;
+      }
+      const needed = Math.max(0, target - current);
+      const monthly = needed / months;
+      document.getElementById('resGoalName').textContent = goalName;
+      document.getElementById('resTarget').textContent = formatMoney(target);
+      document.getElementById('resCurrent').textContent = formatMoney(current);
+      document.getElementById('resNeeded').textContent = formatMoney(needed);
+      document.getElementById('resMonthly').textContent = formatMoney(monthly);
+      document.getElementById('savingsResult').style.display = 'block';
+    });
+
+    document.getElementById('calcBudgetBtn').addEventListener('click', () => {
+      const income = parseFloat(document.getElementById('monthlyIncome').value);
+      if (isNaN(income) || income <= 0) {
+        alert('Please enter a valid monthly income.');
+        return;
+      }
+      document.getElementById('resIncome').textContent = formatMoney(income);
+      document.getElementById('resNeeds').textContent = formatMoney(income * 0.5);
+      document.getElementById('resWants').textContent = formatMoney(income * 0.3);
+      document.getElementById('resSavings').textContent = formatMoney(income * 0.2);
+      document.getElementById('budgetResult').style.display = 'block';
+    });
+
+    // ---------- INIT ----------
+    try {
+      if (localStorage.getItem(REMEMBER_KEY) === '1') isRemembered = true;
+    } catch (e) { /* ignore */ }
+
+  })();
+</script>
+</body>
+</html>
